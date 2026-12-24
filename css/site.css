@@ -14,6 +14,7 @@
   --shade: 0 0 0 .08em rgb(22 24 32 / .2), -2.6em 3em 4.2em -.9em rgb(22 24 32 / .3);
   --edges: 0 2px 0 var(--edge-a), 0 5px 0 color-mix(in srgb, var(--edge-a) 60%, var(--edge-b)), 0 8px 0 var(--edge-b);
   --c: #d79b1e; /* the project's own colour */
+  --blank: #d5d8dc; /* a plate whose screen has not arrived yet */
   --g: clamp(20px, 4.2vw, 72px); --tabs: 0px; --top: 70px;
   --read: clamp(18px, 1.35vw, 21px);
   color-scheme: light;
@@ -71,7 +72,7 @@ body.is-leaving main { opacity: 0; transform: scale(.94); transition: opacity .5
 .xv__stage { position: absolute; inset: 0; }
 .iso, .calls { position: absolute; left: var(--cx, 68%); top: var(--cy, 50%); width: 0; height: 0; }
 .iso { transform-style: preserve-3d; }
-.plate { position: absolute; left: calc(var(--pw) / -2); top: calc(var(--ph) / -2); width: var(--pw); height: var(--ph); border-radius: 1.1em; background: #0f1012; will-change: transform; --t: 1em;
+.plate { position: absolute; left: calc(var(--pw) / -2); top: calc(var(--ph) / -2); width: var(--pw); height: var(--ph); border-radius: 1.1em; background: var(--blank); will-change: transform; --t: 1em;
   box-shadow: calc(var(--t) * -.13) calc(var(--t) * .13) 0 var(--edge-a), calc(var(--t) * -.28) calc(var(--t) * .28) 0 color-mix(in srgb, var(--edge-a) 84%, var(--edge-b)), calc(var(--t) * -.43) calc(var(--t) * .43) 0 color-mix(in srgb, var(--edge-a) 66%, var(--edge-b)), calc(var(--t) * -.58) calc(var(--t) * .58) 0 color-mix(in srgb, var(--edge-a) 48%, var(--edge-b)), calc(var(--t) * -.73) calc(var(--t) * .73) 0 color-mix(in srgb, var(--edge-a) 28%, var(--edge-b)), calc(var(--t) * -.88) calc(var(--t) * .88) 0 var(--edge-b), var(--shade); }
 .plate img, .plate canvas { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 1.1em; }
 .plate picture { display: contents; }
@@ -116,14 +117,14 @@ body.is-leaving main { opacity: 0; transform: scale(.94); transition: opacity .5
 
 /* A small stack of screens. It opens when it reaches the middle of the screen, or under a pointer. */
 .mini { position: relative; height: clamp(300px, 27vw, 480px); perspective: 1800px; margin-bottom: 22px; }
-.mini > *, .pile > * { position: absolute; left: 50%; top: 50%; width: 41%; height: auto; border-radius: 7% / 3.4%; transition: transform 1s cubic-bezier(.2, .8, .2, 1);
+.mini > *, .pile > * { background: var(--blank); position: absolute; left: 50%; top: 50%; width: 41%; height: auto; border-radius: 7% / 3.4%; transition: transform 1s cubic-bezier(.2, .8, .2, 1);
   box-shadow: -2px 2px 0 var(--edge-a), -4px 4px 0 color-mix(in srgb, var(--edge-a) 70%, var(--edge-b)), -6px 6px 0 color-mix(in srgb, var(--edge-a) 40%, var(--edge-b)), -8px 8px 0 var(--edge-b), var(--shade);
   transform: translate(-50%, -50%) rotateX(52deg) rotateZ(-36deg) translateZ(calc((var(--d, 0) - (var(--of) - 1) / 2) * var(--gap, 14px))); }
 .mini > i, .pile > i { aspect-ratio: 390 / 844; background: var(--c); }
 :is(.mini, .pile) > :nth-child(2) { --d: 1; }
 :is(.mini, .pile) > :nth-child(3) { --d: 2; }
 :is(.mini, .pile) > :nth-child(4) { --d: 3; }
-.mini--paper > * { width: 47%; border-radius: 0; box-shadow: -1px 1px 0 #cfd0d6, -2px 2px 0 #a3a5ac, var(--shade); }
+.mini--paper > * { background: #fff; width: 47%; border-radius: 0; box-shadow: -1px 1px 0 #cfd0d6, -2px 2px 0 #a3a5ac, var(--shade); }
 .mini.is-open { --gap: 74px; }
 @media (hover: hover) { article:hover > .mini, .next:hover > .mini { --gap: 118px; } }
 
@@ -210,7 +211,7 @@ table[data-only] td:not(.is-one) .chip { opacity: .3; }
 .part__words + .part__show { align-self: center; }
 
 /* A screen on the bench. It lies tilted, and turns to face you as you scroll to it. */
-.sheet { display: block; border-radius: 14px; box-shadow: var(--edges), 0 44px 70px -30px rgb(22 24 32 / .4); }
+.sheet { display: block; border-radius: 14px; background: var(--blank); box-shadow: var(--edges), 0 44px 70px -30px rgb(22 24 32 / .4); }
 .sheet img { width: 100%; height: auto; border-radius: 14px; }
 .sheet--phone, .sheet--phone img, .sheet video { border-radius: 26px; }
 .sheet--phone { position: relative; }
