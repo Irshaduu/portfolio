@@ -1,4 +1,5 @@
-// The chain: ask the first AI service; if it's busy, out of quota or broken, ask the next.
+// The chain: ask the first AI service; if it's busy, out of quota or broken, ask the next. If it's
+// only slow, ask a quick one as well, and whoever speaks first answers.
 //
 // A service that fails is rested for a while (a "cool-down"), so the next visitors go straight to
 // the one that works instead of waiting on the broken one first. The cool-downs live in the
@@ -14,22 +15,25 @@ import { textDeltas } from './sse.js';
 // seconds to the first word. When it is busy or out of its free share for the day, the newest Flash
 // answers as a reserve: just as good, but about five seconds to the first word and sometimes
 // overloaded, which is why it isn't first. Each model has its own free share, so the reserve
-// doubles the full-power answers. Only when both are out does Gemini Flash-Lite answer (smaller,
-// two or three seconds, a bigger daily share), and only then the two backups. Judged side by side on
-// the same 29 exam messages (19 Oct 2026): Groq is stiffer and misreads slang, but invented nothing;
-// GLM follows the job-fit format better and has five times the daily room, but invented two facts
-// and was too slow twice. Trust decides: Groq first, GLM when Groq is out of its small share.
+// doubles the full-power answers. Only when both are out, or one is slow, does Gemini Flash-Lite
+// answer (smaller, two or three seconds, a bigger daily share), and only then the two backups. Judged
+// side by side on the same 29 exam messages (19 Oct 2026): Groq is stiffer and misreads slang, but
+// invented nothing; GLM follows the job-fit format better and has five times the daily room, but
+// invented two facts and was too slow twice. Trust decides: Groq first, GLM when Groq is out of its small share.
 // On Gemini's free tier Google may read and learn from the messages, which is why the chat
 // asks visitors not to share personal or sensitive data. The trace (?trace on the page) and
 // Cloudflare's logs say which one answered.
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
 
+// quick: fast enough to step in when another one is slow.
 export function routes(env) {
   return [
     // Gemini 3 always thinks a little before it answers: as little as each model allows.
     { name: 'Gemini', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, extra: { reasoning_effort: env.GEMINI_THINKING || 'low' } },
     { name: 'Gemini Reserve', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_RESERVE_MODEL, extra: { reasoning_effort: 'low' } },
-    { name: 'Gemini Lite', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_LITE_MODEL, extra: { reasoning_effort: 'low' } },
+    { name: 'Gemini Lite', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_LITE_MODEL, extra: { reasoning_effort: 'low' }, quick: true },
     {
       name: 'Groq',
       url: 'https://api.groq.com/openai/v1/chat/completions',
@@ -38,11 +42,12 @@ export function routes(env) {
       // gpt-oss thinks before it answers. Keep the thinking short (it counts against the free
       // per-minute token limit) and out of the reply.
       extra: { reasoning_effort: 'low', include_reasoning: false },
+      quick: true,
     },
     // GLM on Workers AI: inside Cloudflare, so no key and no relay (Google's location rules don't
     // apply), 10,000 free neurons a day, then it rests until the day turns at 00:00 UTC. It thinks
     // before it answers unless its chat template is told not to.
-    { name: 'GLM', key: env.AI ? 'binding' : undefined, model: env.GLM_MODEL, extra: { chat_template_kwargs: { enable_thinking: false } }, call: env.AI && workersAI(env.AI) },
+    { name: 'GLM', key: env.AI ? 'binding' : undefined, model: env.GLM_MODEL, extra: { chat_template_kwargs: { enable_thinking: false } }, call: env.AI && workersAI(env.AI), quick: true },
   ];
 }
 
@@ -82,9 +87,6 @@ const workersAI = (ai) => async ({ model, ...input }, signal) => {
   return new Response(body, { headers: { 'content-type': 'text/event-stream' } });
 };
 
-const SECOND = 1000;
-const MINUTE = 60 * SECOND;
-
 // How long to rest a service after a failure. `said` is the service's own reason.
 export function coolDown(status, retryAfter, said = '') {
   // Turned away for where this one request came from, not for good: the next may be fine.
@@ -103,9 +105,100 @@ export function coolDown(status, retryAfter, said = '') {
 // stream of text pieces, the first piece already in hand, or { route: null } if none would answer.
 // `tried` says what happened at each service, for the logs and the visitor's trace. A service that
 // refuses also says why, in its own words, to `log` (the Worker's logs only, never the page).
-export async function firstAnswer(list, request, { fetch, cooling, now = Date.now, waitMs = 8 * SECOND, log = () => {} }) {
+//
+// A service that stays silent for `patienceMs` is not given up on yet: a quick one is asked as well,
+// and whoever speaks first answers. The other slow model isn't asked meanwhile, only when every quick
+// one has failed. Five seconds, because full Flash has needed up to 5.2 on a normal day
+// (tools/agent-video.json) and the reserve up to 6.6, and a quick one still needs about two itself: the
+// strongest model answers as before, and in a slow hour at Google a visitor waits about 6 seconds, not
+// 17 (24 Dec 2026).
+export async function firstAnswer(list, request, { fetch, cooling, now = Date.now, waitMs = 8 * SECOND, patienceMs = 5 * SECOND, log = () => {} }) {
   const tried = [];
-  for (const route of list) {
+  const asked = [];
+  // Never shorter than a rest it already has: out for the day stays out for the day.
+  const rest = (route, ms) => cooling.set(route.name, Math.max(cooling.get(route.name) ?? 0, now() + ms));
+
+  // Asks one service. `answer` becomes its answer, or null if it has none; `silent` comes first when
+  // it takes longer than it should.
+  const ask = (route) => {
+    const abort = new AbortController();
+    const attempt = { route, abort, entry: { name: route.name, why: 'not needed' }, open: true, late: false, cut: false };
+    // Give up on a service that hasn't started its answer in time. Once the first words arrive,
+    // the rest may take as long as it needs.
+    const limit = setTimeout(() => abort.abort(), waitMs);
+    let hurry;
+    attempt.silent = new Promise((resolve) => {
+      hurry = setTimeout(() => {
+        attempt.late = true;
+        attempt.entry.why = 'too slow';
+        resolve(null);
+      }, patienceMs);
+    });
+    attempt.answer = (async () => {
+      try {
+        const body = { ...request, ...route.extra, model: route.model, stream: true };
+        const res = route.call
+          ? await Promise.race([route.call(body, abort.signal), new Promise((_, stop) => abort.signal.addEventListener('abort', () => stop(abort.signal.reason), { once: true }))])
+          : await fetch(route.url, {
+            method: 'POST',
+            headers: { authorization: `Bearer ${route.key}`, 'content-type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: abort.signal,
+          });
+        if (!res.ok || !res.body) {
+          const refusal = await res.text().catch(() => '');
+          const said = refusal.match(/"message"\s*:\s*"([^"]{1,300})/)?.[1] ?? refusal.slice(0, 300);
+          rest(route, coolDown(res.status, res.headers.get('retry-after'), said));
+          attempt.entry.why = `HTTP ${res.status}`;
+          log({ service: route.name, status: res.status, said });
+          return null;
+        }
+        // A 200 can still be empty (a blocked answer, or one spent entirely on thinking).
+        // Only a service that says something counts as answering.
+        const pieces = textDeltas(res.body);
+        const first = await pieces.next();
+        if (first.done) {
+          rest(route, MINUTE);
+          attempt.entry.why = 'empty answer';
+          return null;
+        }
+        attempt.entry.why = 'answered';
+        return { attempt, first: first.value, pieces };
+      } catch {
+        if (attempt.cut) return null; // another one answered: finish() has said what this one was
+        rest(route, 30 * SECOND);
+        attempt.late = abort.signal.aborted;
+        attempt.entry.why = attempt.late ? 'too slow' : 'failed';
+        return null;
+      } finally {
+        attempt.open = false;
+        clearTimeout(limit);
+        clearTimeout(hurry);
+      }
+    })();
+    asked.push(attempt);
+    tried.push(attempt.entry);
+    return attempt;
+  };
+
+  // One has spoken. The others stop; the slow ones rest, and so do the slow ones that weren't asked,
+  // or the next visitor would wait for those instead.
+  const finish = ({ attempt, first, pieces }) => {
+    for (const other of asked) {
+      if (other === attempt) continue;
+      if (other.open && other.late) rest(other.route, 30 * SECOND);
+      if (other.entry.why === 'answered') other.entry.why = 'not needed'; // both spoke at once
+      other.cut = true;
+      other.abort.abort();
+    }
+    if (asked.some((other) => other !== attempt && other.late)) queue.filter((route) => !route.quick).forEach((route) => rest(route, 30 * SECOND));
+    return { route: attempt.route, first, rest: pieces, tried, abort: attempt.abort };
+  };
+
+  const never = new Promise(() => {});
+  const queue = [...list];
+  while (queue.length) {
+    const route = queue.shift();
     if (!route.key || !route.model) {
       tried.push({ name: route.name, why: 'not set up' });
       continue;
@@ -114,47 +207,12 @@ export async function firstAnswer(list, request, { fetch, cooling, now = Date.no
       tried.push({ name: route.name, why: 'resting' });
       continue;
     }
-
-    // Give up on a service that hasn't started its answer in time. Once the first words arrive,
-    // the rest may take as long as it needs.
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), waitMs);
-    try {
-      const body = { ...request, ...route.extra, model: route.model, stream: true };
-      const res = route.call
-        ? await Promise.race([route.call(body, abort.signal), new Promise((_, stop) => abort.signal.addEventListener('abort', () => stop(abort.signal.reason), { once: true }))])
-        : await fetch(route.url, {
-          method: 'POST',
-          headers: { authorization: `Bearer ${route.key}`, 'content-type': 'application/json' },
-          body: JSON.stringify(body),
-          signal: abort.signal,
-        });
-      if (!res.ok || !res.body) {
-        const refusal = await res.text().catch(() => '');
-        const said = refusal.match(/"message"\s*:\s*"([^"]{1,300})/)?.[1] ?? refusal.slice(0, 300);
-        cooling.set(route.name, now() + coolDown(res.status, res.headers.get('retry-after'), said));
-        tried.push({ name: route.name, why: `HTTP ${res.status}` });
-        log({ service: route.name, status: res.status, said });
-        continue;
-      }
-      // A 200 can still be empty (a blocked answer, or one spent entirely on thinking).
-      // Only a service that says something counts as answering.
-      const pieces = textDeltas(res.body);
-      const first = await pieces.next();
-      if (first.done) {
-        cooling.set(route.name, now() + MINUTE);
-        tried.push({ name: route.name, why: 'empty answer' });
-        continue;
-      }
-      clearTimeout(timer);
-      tried.push({ name: route.name, why: 'answered' });
-      return { route, first: first.value, rest: pieces, tried, abort };
-    } catch {
-      cooling.set(route.name, now() + 30 * SECOND);
-      tried.push({ name: route.name, why: abort.signal.aborted ? 'too slow' : 'failed' });
-    } finally {
-      clearTimeout(timer);
-    }
+    const attempt = ask(route);
+    const spoken = await Promise.race([...asked.map((a) => a.answer.then((answer) => answer ?? never)), attempt.answer, attempt.silent]);
+    if (spoken) return finish(spoken);
+    if (attempt.late) queue.sort((x, y) => Number(!!y.quick) - Number(!!x.quick)); // the quick ones first
   }
-  return { route: null, tried };
+  // Nobody left to ask. One of the slow ones may still speak.
+  const spoken = await Promise.any(asked.map((a) => a.answer.then((answer) => answer ?? Promise.reject(new Error('no answer'))))).catch(() => null);
+  return spoken ? finish(spoken) : { route: null, tried };
 }

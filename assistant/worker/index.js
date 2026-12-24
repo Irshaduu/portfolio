@@ -121,7 +121,9 @@ export async function handle(request, env, deps) {
   // The exam can ask one service alone (x-exam-only: GLM), to judge a backup without spending the
   // Geminis' day. Only with the exam key: visitors always get the whole chain.
   const only = examining ? request.headers.get('x-exam-only') : null;
-  const result = await firstAnswer(routes(env).filter((r) => !only || r.name === only), call, { log, ...deps });
+  // A job post takes every service longer (Flash-Lite about 6 seconds to its first word), so there none
+  // is hurried: one is slow only when it's given up on.
+  const result = await firstAnswer(routes(env).filter((r) => !only || r.name === only), call, { log, ...(fit && { patienceMs: 8000 }), ...deps });
   const tried = result.tried.map(({ name, why }) => `${name}: ${why}`);
   // What the logs keep: what was asked for, which service answered and how long it took. Never
   // the question or the job post.

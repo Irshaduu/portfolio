@@ -15,7 +15,7 @@ const count = {
   version1: { tests: 3185, js: 71, models: 49, routes: 324, screens: 140, commits: 294 },
   wordhunt: { tests: 289, players: 10, words: 71, voice: 4 },
   physiocoach: { tests: 80, clips: 215, exercises: 9 },
-  agent: { tests: 136, exam: 64, models: 5 },
+  agent: { tests: 139, exam: 64, models: 5 },
   catering: { roles: 10, modules: 24, apps: 6 },
 };
 

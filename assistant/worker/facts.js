@@ -187,14 +187,15 @@ This assistant is one of his projects too: see the next section.
 Irshad built it, and it has its own card in Work. The suggestion buttons get ready-made answers
 instantly; typed questions go to an AI, through a small Cloudflare Worker of his that holds the keys
 (they never reach the page), with his rules and these facts. Five AI models in a chain: one that is
-busy or out of its free share rests as long as its provider asks, and the next one answers. A small
+busy or out of its free share rests as long as its provider asks, and the next one answers. If one is
+only slow, a quick one is asked as well, and whoever speaks first answers. A small
 brain and three bars at the top of the chat show which kind answered last: three green for full
 power, two amber for a lighter model, one coral for a backup, and full power comes back by itself.
 Answers stream word by word. If every model rests, the page answers from
 its own ready replies, and the crisis helpline always comes from the page, never from an AI. It can
 move the page, travel in time, and check a pasted job post against his work: what the site shows,
 with proof, and what it doesn't. It wears a different costume in each of the eight eras: a beige
-computer helper in 1997, an instant messenger in 2001, a globe of light in 2030. 136 automated tests,
+computer helper in 1997, an instant messenger in 2001, a globe of light in 2030. 139 automated tests,
 plus a live exam of 64 tricky messages and job posts. It runs on free AI tiers, at $0 a month. Its
 code is public: the assistant folder of his portfolio repository on GitHub.
 `.trim();

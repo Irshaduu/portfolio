@@ -101,14 +101,55 @@ test('a 200 with nothing in it counts as a failure, and the next service answers
   assert.deepEqual(result.tried[0], { name: 'Gemini', why: 'empty answer' });
 });
 
-test('a service that is too slow to start is given up on', async () => {
-  const hang = (init) => new Promise((resolve, reject) => {
-    init.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
-  });
-  const { fetch } = fakeFetch({ [GEMINI]: hang, [GEMINI_RESERVE]: answer('Quick') });
-  const result = await firstAnswer(routes(ENV), REQUEST, { fetch, cooling: new Map(), waitMs: 20 });
+// Services that take their time: one never speaks, the other after a while. Both stop when told to.
+const stopped = (init, reject) => init.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+const silent = (init) => new Promise((_, reject) => stopped(init, reject));
+const after = (ms, reply) => (init) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => resolve(reply()), ms);
+  init.signal.addEventListener('abort', () => clearTimeout(timer));
+  stopped(init, reject);
+});
+
+test('one slow model: a quick one is asked at once, not the other slow one, for this visitor and the next', async () => {
+  const now = clock();
+  const cooling = new Map();
+  const { fetch, calls } = fakeFetch({ [GEMINI]: silent, [GEMINI_RESERVE]: silent, [GEMINI_LITE]: () => answer('Quick') });
+  const result = await firstAnswer(routes(ENV), REQUEST, { fetch, cooling, now, patienceMs: 15 });
+  assert.equal(result.route.name, 'Gemini Lite');
+  assert.equal(result.first, 'Quick');
+  assert.deepEqual(result.tried, [{ name: 'Gemini', why: 'too slow' }, { name: 'Gemini Lite', why: 'answered' }]);
+  assert.ok(calls[0].init.signal.aborted, 'the slow one is stopped');
+  assert.equal(cooling.get('Gemini'), now() + 30_000);
+  assert.equal(cooling.get('Gemini Reserve'), now() + 30_000);
+
+  await firstAnswer(routes(ENV), REQUEST, { fetch, cooling, now, patienceMs: 15 });
+  assert.deepEqual(calls.map((c) => c.model), [GEMINI, GEMINI_LITE, GEMINI_LITE]);
+});
+
+test('a slow model that still speaks first gives the answer, and the quick one isn\'t blamed for losing', async () => {
+  const cooling = new Map();
+  const { fetch, calls } = fakeFetch({ [GEMINI]: after(170, () => answer('Worth the wait')), [GEMINI_LITE]: after(5000, () => answer('Too late')) });
+  const result = await firstAnswer(routes(ENV), REQUEST, { fetch, cooling, patienceMs: 120 });
+  assert.equal(result.route.name, 'Gemini');
+  assert.equal(result.first, 'Worth the wait');
+  assert.deepEqual(result.tried, [{ name: 'Gemini', why: 'answered' }, { name: 'Gemini Lite', why: 'not needed' }]);
+  assert.ok(calls[1].init.signal.aborted, 'the quick one is stopped');
+  assert.equal(cooling.size, 0, 'nobody rests');
+});
+
+test('when every quick one is out, the other slow one is asked after all', async () => {
+  const { fetch } = fakeFetch({ [GEMINI]: silent, [GEMINI_RESERVE]: answer('Late, but here'), [GEMINI_LITE]: failure(503), [GROQ]: failure(429) });
+  const result = await firstAnswer(routes(ENV), REQUEST, { fetch, cooling: new Map(), patienceMs: 15 });
   assert.equal(result.route.name, 'Gemini Reserve');
-  assert.deepEqual(result.tried[0], { name: 'Gemini', why: 'too slow' });
+  assert.deepEqual(result.tried.map((t) => `${t.name}: ${t.why}`), ['Gemini: too slow', 'Gemini Lite: HTTP 503', 'Groq: HTTP 429', 'GLM: not set up', 'Gemini Reserve: answered']);
+});
+
+test('a slow hour never shortens a longer rest', async () => {
+  const now = clock();
+  const cooling = new Map([['Gemini Reserve', now() + 3_600_000]]); // out for the day
+  const { fetch } = fakeFetch({ [GEMINI]: silent, [GEMINI_LITE]: answer('Quick') });
+  await firstAnswer(routes(ENV), REQUEST, { fetch, cooling, now, patienceMs: 15 });
+  assert.equal(cooling.get('Gemini Reserve'), now() + 3_600_000);
 });
 
 test('a network error moves on to the next service', async () => {

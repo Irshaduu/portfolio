@@ -19,6 +19,9 @@ a question
    └─ The closest ready-made answer, or "I don't know, Irshad can answer that himself"
 ```
 
+When a Flash is only slow, a quick one (Flash-Lite, then Groq, then GLM) is asked as well, and whoever
+speaks first answers. The other Flash isn't waited for.
+
 Every answer ends with two or three questions to ask next, so a visitor is never left at a dead end.
 
 The checks and the ready-made answers run in the page (`js/assistant/`). The AI is asked through a
@@ -38,7 +41,7 @@ share for the day, the newest Flash (`gemini-3.8-flash`, thinking "low") answers
 just as good, but it takes about five seconds, is sometimes overloaded, and refuses "minimal", so it
 isn't first. Google gives each model its own free allowance, so the reserve doubles the full-power
 answers. Those allowances are small: on 2026-10-18 the reserve's ran out after about 20 questions
-in a day (it still said "429" after a minute's rest, so it was the daily one, not the minute's). Only when both Flash models are out does **Flash-Lite** answer (smaller, a bigger daily
+in a day (it still said "429" after a minute's rest, so it was the daily one, not the minute's). Only when both Flash models are out, or one is slow, does **Flash-Lite** answer (smaller, a bigger daily
 share), and only then the two backups: **Groq**, then **GLM-4.7-Flash** on Cloudflare Workers AI.
 Judged side by side on the same 29 exam messages (19 Oct 2026, each alone): Groq is stiffer and
 misreads slang ("Olakka" taken as praise), but invented nothing; GLM follows the job-fit format
@@ -179,7 +182,7 @@ it 47 tricky questions and 7 job posts after every change, including the first r
 | File | What it does |
 |---|---|
 | `worker/index.js` | The server: checks each question, keeps each visitor to a fair share, streams the answer |
-| `worker/chain.js` | Asks Gemini Flash, then a second Flash, then Flash-Lite, then Groq, then GLM on Workers AI. A service that fails rests for a while, so the next visitor skips it |
+| `worker/chain.js` | Asks Gemini Flash, then a second Flash, then Flash-Lite, then Groq, then GLM on Workers AI. A service that fails rests for a while, so the next visitor skips it. When one is slow, a quick one is asked as well |
 | `worker/prompt.js` | Who the assistant is, how it talks, and where the visitor is |
 | `worker/facts.js` | Everything the AI may say about Irshad: only what the public pages say |
 | `worker/limits.js` | 10 questions a minute and 50 a day per visitor, and which limit was reached |
@@ -400,6 +403,14 @@ and use `http://localhost:8787` as the test bench's **Server**.
   straight to the one that works.
 - **An answer only counts once it says something.** A service that replies "200 OK" with nothing
   in it, or takes more than 8 seconds to start, is passed over for the next one.
+- **A slow model holds nobody up.** After 5 seconds of silence a quick one is asked as well
+  (Flash-Lite, then Groq, then GLM), and whoever speaks first answers. The other Flash is left out
+  until every quick one has failed. On 24 Dec 2026 Google was overloaded: both Flash models were
+  silent for 8 seconds each, Flash-Lite said "high demand", and Groq answered after 17 seconds. In a
+  copy of that hour it now answers after 6. Why 5 seconds: full Flash usually starts within 3, but it
+  has needed up to 5.2 on a normal day (seen from the page, 19 Oct 2026), and a quick one needs about
+  two itself, so the strongest model still wins. A job post takes every model longer, so there a
+  model gets its full 8 seconds, and only the second slow one is left out.
 - **Streamed.** The answer appears word by word, as the AI writes it. Any formatting the AI slips
   in (bold, lists) is taken out before it's shown.
 - **Room to think.** Gemini counts its hidden thinking in `max_tokens`. At 1024, a job post that
