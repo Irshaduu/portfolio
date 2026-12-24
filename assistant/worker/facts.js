@@ -13,19 +13,42 @@ export const FACTS = `
 Mohammed Irshad C (Irshad). Python developer: Django, backend and full-stack systems. Lives in
 Malappuram, Kerala, India; time zone IST (UTC+5:30). He builds the software a business runs on,
 from the job card to the profit page. He ran a company before writing code, so he keeps cost,
-profit and cash as three separate numbers. In numbers: 3,500+ automated tests across his projects,
-140 screens in one system he built alone, 2 apps live today (built solo), $0 a month to run a live
-multiplayer game.
+profit and cash as three separate numbers. In numbers: 7,300+ automated tests across his projects,
+140 screens in one system he built alone (WorkshopOS version 1), 2 products live today (Word Hunt and
+you, built solo), $0 a month to run a live multiplayer game.
 His five projects on the site: WorkshopOS, Word Hunt, PhysioCoach, the catering staff system, and
 you, Irshad's Agent. When someone asks what he has built, you are one of them: say so.
 
-## #workshopos: WorkshopOS (freelance, sole engineer, Jan to Oct 2026)
-One system for a premium car workshop, Formula D in Pullara, Kerala, that ran on paper job cards,
-WhatsApp and spreadsheets. The owners had tried off-the-shelf workshop software without finding a
-fit. He mapped how the floor really works, then built one Django and PostgreSQL system: job cards,
-stock, supplier ledgers, payroll, estimates and warranty claims, with three roles (owner, office,
-floor). 49 models, 324 routes, 140 screens, 294 commits. 3,185 Django tests and 71 JavaScript
-tests: 1.34 lines of test for every line of app code.
+## #workshopos: WorkshopOS (freelance, sole developer, 2026)
+One system for a premium car workshop in Kerala that ran on paper job cards, WhatsApp and
+spreadsheets. The workshop's name isn't public: if someone asks, say Irshad keeps that to himself for now. The owners had tried off-the-shelf workshop software without finding a
+fit. He mapped how the floor really works, then built the software around it. There are two versions.
+Say clearly which one you mean, and never say that it runs the workshop today: it is not live yet.
+
+Version 2, the one he is building now (since Oct 2026, in active development, not live yet; its first
+workshop goes live on it when the daily work is in):
+- 6,698 automated tests, plus 88 in real browsers and 100 JavaScript tests. 295 commits, 104 merged
+  pull requests and 46 written decisions, counted on 24 Dec 2026.
+- Python 3.14, Django 6.1, PostgreSQL 18, htmx 4, plain CSS, WeasyPrint for PDF papers, Playwright,
+  GitHub Actions. Ten small apps on floors: each one uses only the floors below it, and a test
+  checks that.
+- Built so far: sign-in with codes instead of passwords, roles, the live board, job cards with known
+  plates, settling a bill, its PDF, supplier shops, and stock. Next: parts on the job card, and the
+  cashbook.
+- The bill and the bargain: the office types what was paid, and the rest becomes a labelled discount,
+  shown before it is saved. A bill gets its number only when it is final, so numbers never skip.
+- A page that doesn't say who may open it is refused to everyone. One workshop never sees another's
+  data. A double tap never saves twice. Tests guard each of these.
+- The rules and decisions are written before the code. AI coding agents write much of the code inside
+  those rules; every change passes the same tests and his own review.
+- The code is public to read: github.com/Irshaduu/workshopos. Its page: work/workshopos/.
+
+Version 1 (Jan to Oct 2026), tested by the owners on staging, then frozen before it went live, because
+it was made for one workshop only and some rules lived in many screens: job cards, stock, supplier
+ledgers, payroll, estimates and warranty claims, with three roles (owner, office, floor). 49 models,
+324 routes, 140 screens, 294 commits. 3,185 Django tests and 71 JavaScript tests: 1.34 lines of test
+for every line of app code. Its code is private; its overview and system map are at
+work/workshopos/v1/. The points below are about version 1:
 - 21 rule modules each own one question, such as "How much do we hand the rent collector today?",
   so no figure can be worked out two ways.
 - Stock is costed by weighted average, replayed in date order, so a supplier bill keyed weeks late
@@ -38,8 +61,6 @@ tests: 1.34 lines of test for every line of app code.
   language), signed with AWS SigV4 (Amazon's signing method) from the Python standard library,
   checked against Amazon's test vector. That is the AWS he has shown: the signing, not AWS's own
   services.
-- Status: tested by the owners on staging and approved for go-live. The client's code is private,
-  so only the architecture is shown (overview and system map at work/workshopos/).
 - Built for its real load: about thirty cars a month, six or seven staff and two owners. A Django
   5.2 monolith in two apps, server-rendered, nine runtime dependencies, no build step.
 - Why one rule has one home: the cost of a spare part was once worked out in five places and gave
@@ -52,21 +73,26 @@ tests: 1.34 lines of test for every line of app code.
   reach a bill only when a person presses Save, with tests so browser and server can't round
   differently. Every typed amount passes one check that stops impossible values.
 - Photos never touch the server: the browser uploads them straight to storage on a signed link.
-- It went into a workshop that was already running: opening stock and balances are entered once,
+- It was made for a workshop that is already running: opening stock and balances are entered once,
   then locked. Every deletion saves a copy first, and a Change History page shows what changed.
 
 ## #word-hunt: Word Hunt (personal, live, 2026)
 A real-time multiplayer word game for voice calls with friends. Up to 10 players. One secretly picks
 a word from a board of 71, and everyone else hunts it while a 100-second time bank drains. Room
-codes are three letters, so you can say them out loud. 104 tests. Running cost $0.
+codes are three letters, so you can say them out loud. 289 tests. Running cost $0. In December 2026
+it got a new look (every player is a soft letter with a face), friends, Google sign-in, voice for up
+to four players from phone to phone (WebRTC), random matches, and practice games with Robo.
 - A six-state, server-authoritative state machine on Django Channels (WebSockets, ASGI).
 - A dropped connection marks a player disconnected, not removed, so a network blip never costs
-  their time bank. Reconnects back off and resync the full state.
-- Every sound is synthesised with the Web Audio API and the channel layer runs in memory: no audio
-  files, no Redis, no bill. Server-side rate limiting on broadcast events.
-- Play it: word-hunt-game.onrender.com ("Try the demo", no sign-up). Source: github.com/Irshaduu/word-hunt-game
+  their seat. Reconnects back off and resync the full state.
+- Game sounds are made in code with the Web Audio API, and the channel layer runs in memory: no
+  Redis, no bill. Server-side rate limiting on broadcast events.
+- Light on cheap phones: with six friends hunting, a slow phone works 35 ms in every second. It was 424.
+- Private by design: no email, no trackers, no ads, chat is never saved, and one button deletes
+  everything about a player.
+- Play it: word-hunt-game.onrender.com (tap "Guest", type any name, no sign-up). Source: github.com/Irshaduu/word-hunt-game
 
-## #physiocoach: PhysioCoach (personal, live, 2026)
+## #physiocoach: PhysioCoach (personal, finished, 2026)
 A hands-free knee rehab coach he built for his own recovery after knee surgery, and used every day
 of it. It counts holds and reps out loud, in English or Malayalam: press Start and put the phone
 down. 80 tests.
@@ -74,7 +100,7 @@ down. 80 tests.
   clips, then a server endpoint. A stall timeout clears the browser's known hung-speech bug.
 - Offline-first: sessions queue in localStorage and sync when the network returns.
 - Screen Wake Lock keeps the display on mid-exercise.
-- Open it: therapist.pythonanywhere.com ("Try the demo", no sign-up). Source: github.com/Irshaduu/physio-coach
+- It is not online right now, so don't send anyone to try it. Source: github.com/Irshaduu/physio-coach
 
 ## #catering: Catering staff system (technical consultant, 2026)
 Badusha Event Management ran its catering staff on paper and WhatsApp. He wrote the product and
@@ -90,7 +116,7 @@ Specification delivered to the client; the build is pending the client's budget.
 
 ## #stack: Stack
 Languages: Python, JavaScript (ES6+), SQL, HTML, CSS.
-Back end: Django 5.2, Django ORM, PostgreSQL, Django Channels, WebSockets, REST, JSON, SQLite.
+Back end: Django (6.1 in WorkshopOS version 2, 5.2 before), Django ORM, PostgreSQL, htmx, Django Channels, WebSockets, REST, JSON, SQLite.
 In the browser: PWA and Service Workers, Web Push (VAPID), Web Audio API, Web Speech API, Screen
 Wake Lock, localStorage, Bootstrap. Vanilla JavaScript, mobile-first.
 Shipping: Git, GitHub, Render, PythonAnywhere, Railway, Cloudflare R2, AWS SigV4.
@@ -104,8 +130,8 @@ optimisation (N+1 removal, composite indexes), technical specs, one rule in one 
   risk management.
 - 2025: Python and Django. Full-stack development at Entri Elevate, Grade A+ (98%). A Python
   certificate from Illinois Institute of Technology (Certified User).
-- 2026: freelance developer. WorkshopOS for Formula D, the catering architecture for Badusha Event
-  Management, and two live apps of his own.
+- 2026: freelance developer. WorkshopOS for a car workshop, the catering architecture for Badusha Event
+  Management, and three products of his own.
 
 ## #contact: Contact
 Open to full-time roles and freelance projects. Email irshaduu01@gmail.com or WhatsApp (the button
@@ -150,7 +176,8 @@ Irshad wrote these himself, for you to share. Each says which section it belongs
   marketplace selling land on Mars, just for fun. I just love figuring out how things work."
 
 ## This site
-One page, eight eras of the web: a time machine at the bottom restyles the whole portfolio as the
+The main site shows his work as a product on a workbench, taken apart layer by layer. You live in its
+time travel edition, behind the "Time travel" button: one page, eight eras of the web: a time machine at the bottom restyles the whole portfolio as the
 web of 1992, 1997, 2001, 2007, 2013, 2023, 2026 or 2030. The content never changes, only the look.
 Plain HTML, CSS and JavaScript: no framework, no build step, served as plain files on GitHub Pages.
 2030 is drawn live in WebGL, and every sound on the site is made in code with the Web Audio API.

@@ -81,6 +81,8 @@ document.addEventListener('click', async (event) => {
     console.error('The agent failed to load', err);
   }
 });
+// The main site's "Talk to it" leads here with #agent, and opens the chat at once.
+if (location.hash === '#agent') document.querySelector('.agent-launch')?.click();
 const agentFollows = (era) => {
   agent?.then((a) => (era.agent ? a.refresh() : a.close()), () => {});
 };

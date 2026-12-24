@@ -99,12 +99,12 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 2, mobile: false });
 
   // The conversation is kept for the visit (sessionStorage), so it's there when the agent opens.
-  await go(`http://localhost:${port}/`);
+  await go(`http://localhost:${port}/time-travel/`);
   await evaluate(`sessionStorage.setItem('tt-agent', ${JSON.stringify(JSON.stringify(CONVERSATION))}); sessionStorage.removeItem('tt-agent-wait')`);
 
   const shots = [];
   for (const era of ERAS) {
-    await go(`http://localhost:${port}/?y=${era}`);
+    await go(`http://localhost:${port}/time-travel/?y=${era}`);
     await sleep(1500);
     const where = await evaluate(`(async () => {
       document.getElementById('intro')?.close?.();

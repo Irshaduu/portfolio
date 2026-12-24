@@ -392,9 +392,9 @@ try {
   for (const era of [...VIDEO_ERAS, ...STILL_ERAS].filter((e) => !only.length || only.includes(e))) {
     const filmed = VIDEO_ERAS.includes(era);
     // A fresh visitor: no conversation, no remembered choices.
-    await go(`http://localhost:${port}/`);
+    await go(`http://localhost:${port}/time-travel/`);
     await page.evaluate(`sessionStorage.clear(); localStorage.clear()`);
-    await go(`http://localhost:${port}/?y=${era}`);
+    await go(`http://localhost:${port}/time-travel/?y=${era}`);
     await sleep(1600);
     await page.evaluate(`document.getElementById('intro')?.close?.()`);
     await page.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(FULL_SCREEN)} }))`);

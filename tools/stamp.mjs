@@ -5,22 +5,23 @@
 // With them, a changed file has a new URL and is fetched fresh, and an unchanged one stays cached.
 //
 // - Every <link href> and <script src> to css/ or js/ in the pages gets ?v=<fingerprint>.
-// - index.html gets an import map with the same for every module, so the scripts that load other
-//   scripts (main.js, the eras) fetch them fresh too.
+// - A page with an import map (time-travel/index.html) gets the same for every module, so the
+//   scripts that load other scripts (main.js, the eras) fetch them fresh too.
 //
-// Run it after changing any CSS or JS and before committing. `--check` changes nothing and exits 1
-// if a stamp is out of date.
+// tools/build.mjs runs this at its end. Run it alone after changing only CSS or JS. `--check` changes
+// nothing and exits 1 if a stamp is out of date.
 
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, posix, relative, resolve } from 'node:path';
+import { dirname, join, posix, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const check = process.argv.includes('--check');
-const PAGES = ['index.html', 'resume/index.html', 'work/workshopos/index.html', 'work/catering/index.html'];
 
 const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? walk(posix.join(dir, e.name)) : [posix.join(dir, e.name)]);
+// Every page of the site: the front page, and each index.html under these folders.
+const PAGES = ['index.html', ...['resume', 'time-travel', 'work'].flatMap(walk).filter((f) => f.endsWith('/index.html'))];
 const files = [...walk('css'), ...walk('js')].filter((f) => /\.(css|js)$/.test(f));
 const stamp = Object.fromEntries(files.map((f) =>
   [f, createHash('sha256').update(readFileSync(join(root, f))).digest('hex').slice(0, 10)]));
@@ -30,6 +31,7 @@ for (const page of PAGES) {
   const path = join(root, page);
   const before = readFileSync(path, 'utf8');
   const base = dirname(page);
+  const up = base === '.' ? './' : '../'.repeat(base.split('/').length);
 
   // Links and script tags: (../)css/x.css or (../)js/x.js, with or without an old stamp.
   let after = before.replace(/(href|src)="((?:\.\.\/)*(?:css|js)\/[^"?#]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"/g, (all, attr, url) => {
@@ -38,17 +40,12 @@ for (const page of PAGES) {
     return `${attr}="${url}?v=${stamp[file]}"`;
   });
 
-  // The import map: one entry per module, in index.html only, just before its first module script.
-  if (page === 'index.html') {
-    const entries = files.filter((f) => f.startsWith('js/'))
-      .map((f) => `      "./${f}": "./${f}?v=${stamp[f]}"`).join(',\n');
-    const map = `<script type="importmap">\n    {\n    "imports": {\n${entries}\n    }\n    }\n  </script>`;
-    if (/<script type="importmap">[\s\S]*?<\/script>/.test(after)) {
-      after = after.replace(/<script type="importmap">[\s\S]*?<\/script>/, map);
-    } else {
-      after = after.replace(/(\n\s*)<script type="module"/, `$1${map}$1<script type="module"`);
-    }
-  }
+  // The import map: one entry per module. A page asks for it by having an importmap tag, before its
+  // first module script.
+  const entries = files.filter((f) => f.startsWith('js/'))
+    .map((f) => `      "${up}${f}": "${up}${f}?v=${stamp[f]}"`).join(',\n');
+  after = after.replace(/<script type="importmap">[\s\S]*?<\/script>/,
+    `<script type="importmap">\n    {\n    "imports": {\n${entries}\n    }\n    }\n  </script>`);
 
   if (after !== before) {
     stale++;

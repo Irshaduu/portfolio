@@ -1,10 +1,10 @@
 // Prints the document pages to their PDFs: node tools/pdf.mjs (one only: node tools/pdf.mjs resume)
 // Each page is the only source of its PDF, so the two can never drift apart. It starts its own
 // copy of tools/serve.mjs, prints with headless Edge or Chrome (set BROWSER to use another
-// one), and stops the server again.
+// one), and stops the server again. It fails if a PDF was not written, or the resume is not one page.
 
 import { execFile, spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -12,8 +12,8 @@ const root = resolve(import.meta.dirname, '..');
 const port = 4179;
 
 const DOCS = [
-  { page: 'resume/', pdf: 'assets/Mohammed_Irshad_C_Resume.pdf' },
-  { page: 'work/workshopos/', pdf: 'assets/docs/WorkshopOS_Technical_Overview.pdf' },
+  { page: 'resume/', pdf: 'assets/Mohammed_Irshad_C_Resume.pdf', pages: 1 },
+  { page: 'work/workshopos/v1/', pdf: 'assets/docs/WorkshopOS_Technical_Overview.pdf' },
   { page: 'work/catering/', pdf: 'assets/docs/Catering_Staff_System_Overview.pdf' },
 ];
 // Name pages to print only those ("resume", "work/catering"); name none to print them all.
@@ -51,9 +51,13 @@ const print = (url, out) =>
   });
 
 try {
-  for (const { page, pdf } of chosen) {
-    await print(`http://localhost:${port}/${page}`, join(root, pdf));
-    console.log(`${pdf}  <-  ${page}`);
+  for (const { page, pdf, pages } of chosen) {
+    const started = Date.now(), out = join(root, pdf);
+    await print(`http://localhost:${port}/${page}`, out);
+    if (statSync(out).mtimeMs < started - 1000) throw new Error(`${pdf} was not written. Run this in a normal terminal.`);
+    const count = (readFileSync(out, 'latin1').match(/\/Type\s*\/Page\b/g) ?? []).length;
+    console.log(`${pdf}  <-  ${page}  (${count} page${count === 1 ? '' : 's'})`);
+    if (pages && count !== pages) { console.error(`  It must be ${pages} page, not ${count}. Shorten ${page}index.html.`); process.exitCode = 1; }
   }
 } finally {
   server.kill();

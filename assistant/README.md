@@ -73,7 +73,7 @@ with a small "back in 0:52" ticking down: the visitor used their minute's share,
 resting (the server says when the first is free again). "back tomorrow" for the day's share, and a
 faint "5 left today" near its end. Nothing more the rest of the time: a number only when it matters.
 To see it yourself, open the site once with `?trace` at the end of the address
-(`https://irshaduu.github.io/portfolio/?trace`) and open the agent: from then on, in that browser,
+(`https://irshaduu.github.io/portfolio/time-travel/?trace`) and open the agent: from then on, in that browser,
 a small line under each answer says "Gemini · 1.9 s", "Gemini Reserve", "Gemini Lite", "Groq", "GLM" or "Quick answer", and
 which was busy. `?trace=off` (then open the agent) hides it again. Cloudflare's logs record it for every question too.
 

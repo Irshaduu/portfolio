@@ -1,5 +1,5 @@
 // The eras, oldest first. An era owns every year from its `from` up to the next era's `from`.
-// The milestone years are also inlined in index.html's head script; keep the two in step.
+// The milestone years are also inlined in time-travel/index.html's head script; keep the two in step.
 
 const svg = (body) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${body}</svg>`)}`;

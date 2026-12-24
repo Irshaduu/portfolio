@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share card</title>
+<!--
+  The picture WhatsApp, LinkedIn and others show for a link to this site: 1200 x 630.
+  tools/share.mjs photographs it into assets/. ?p=word-hunt draws a project's card from its own file
+  in content/work/; with no ?p it is the front page's card.
+  (The old site keeps its own card: tools/share-card.html, assets/share.png.)
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&display=block">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; }
+  .card { position: relative; width: 1200px; height: 630px; padding: 58px 64px; background: radial-gradient(52% 76% at 74% 50%, var(--glow), transparent 78%), var(--bg); }
+  .card b { font-size: 31px; font-weight: 680; font-stretch: 110%; letter-spacing: -.02em; }
+  .card h1 { position: absolute; left: 64px; bottom: 148px; width: 600px; font-size: 66px; line-height: 1.02; }
+  .card p { position: absolute; left: 64px; bottom: 56px; width: 540px; font-size: 27px; line-height: 1.32; color: var(--soft); }
+  .card .pile { position: absolute; right: -10px; top: -30px; width: 640px; height: 690px; --gap: 92px; }
+  .card .pile > * { transition: none; height: 470px; }
+  .card .pile.wide { --gap: 64px; right: -34px; }
+  .card .pile.wide > * { width: 478px; height: auto; aspect-ratio: 1.6; }
+  .card h1, .card p, .card b { z-index: 1; }
+  .is-project h1 { font-size: 84px; bottom: 190px; }
+  .is-project p { font-size: 32px; width: 500px; color: var(--ink); height: 126px; }
+</style>
+</head>
+<body>
+<div class="card" id="card"></div>
+<script type="module">
+  const id = new URLSearchParams(location.search).get('p'), card = document.getElementById('card');
+  const pile = (names, colour, wide) => `<div class="pile${wide ? ' wide' : ''}" style="--c:${colour};--of:${names.length}">${names.map((n) => (n === 'colour' ? '<i></i>' : `<img src="../assets/work/${n}.webp" alt="">`)).join('')}</div>`;
+  if (id) {
+    const p = (await import(`../content/work/${id}.mjs`)).default;
+    card.classList.add('is-project');
+    card.innerHTML = `<b>Mohammed Irshad C</b><h1>${p.name}</h1><p>${p.line}</p>${pile(p.stack, p.colour, id === 'workshopos')}`;
+  } else {
+    card.innerHTML = `<b>Mohammed Irshad C</b><h1>I ran a business. Now I build the software businesses run on.</h1><p>Python and Django developer in Kerala, India</p>${pile(['colour', 'wos-bills', 'wos-job', 'wos-board'], '#d79b1e', true)}`;
+  }
+  await Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]);
+  document.body.dataset.ready = '';
+</script>
+</body>
+</html>

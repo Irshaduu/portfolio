@@ -13,21 +13,22 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://irshaduu.github.io/portfolio/resume/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%237df3ff' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23b8a4ff'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
-  <link rel="stylesheet" href="../css/doc.css?v=ba58c42b85">
+  <link rel="stylesheet" href="../css/doc.css?v=c12298ce53">
   <!--
     The resume, and the one source of it. assets/Mohammed_Irshad_C_Resume.pdf is this page printed:
     after changing anything here, run `node tools/pdf.mjs` and update the date in the bar.
-    The same facts appear in the portfolio (index.html): change them in both places.
+    Counts in data-n come from content/numbers.mjs (node tools/build.mjs); tools/facts.mjs checks the rest.
   -->
 </head>
 <body>
   <nav class="doc-bar" aria-label="Resume">
     <a class="doc-bar__back" href="../">&larr; Portfolio</a>
-    <p class="doc-bar__updated">Updated 17 Oct 2026</p>
+    <p class="doc-bar__updated">Updated 24 Dec 2026</p>
     <button class="btn" type="button" data-print hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
       Print
@@ -57,12 +58,11 @@
     <section aria-labelledby="summary">
       <h2 class="r-sec" id="summary">Summary</h2>
       <p class="r-text">
-        Python developer who ships production systems end to end. Sole engineer on WorkshopOS, a 49-model
-        Django / PostgreSQL platform (169,000 lines, 3,185 automated tests) replacing paper job cards, WhatsApp
-        and spreadsheets at a premium car workshop, approved for go-live after staging by owners who had found no
-        off-the-shelf software that fit. Two more products built solo and live: a real-time multiplayer game and a
-        rehab app used daily through a real recovery. Ran a business before writing code, so cost, profit and cash
-        are modelled as three separate figures.
+        Python developer who builds complete systems, from the first plan to the last test. Sole developer of
+        WorkshopOS, a Django / PostgreSQL system (<span data-n="workshopos.tests">6,698</span> automated tests) to replace paper job cards, WhatsApp and
+        spreadsheets at a premium car workshop: the owners tested version 1 on staging, and version 2 is being built in the
+        open. Also built solo: a live multiplayer game, a rehab app used daily through a real recovery, and an AI
+        assistant. Ran a business before writing code, so cost, profit and cash stay three separate figures.
       </p>
     </section>
 
@@ -70,12 +70,12 @@
       <h2 class="r-sec" id="skills">Technical skills</h2>
       <dl class="r-skills">
         <dt>Languages</dt><dd>Python · JavaScript (ES6+) · SQL · HTML5 · CSS3</dd>
-        <dt>Frameworks</dt><dd>Django 5.2 · Django Channels (WebSockets, ASGI) · Django ORM · Bootstrap</dd>
+        <dt>Frameworks</dt><dd>Django 6.1 and 5.2 · Django Channels (WebSockets, ASGI) · Django ORM · htmx · Bootstrap</dd>
         <dt>Databases</dt><dd>PostgreSQL · SQLite · schema design · migrations · query optimisation (N+1 elimination, composite indexing)</dd>
-        <dt>Frontend</dt><dd>Vanilla JS · PWA · Service Workers · Web Push (VAPID) · Web Audio API · Web Speech API · mobile-first</dd>
+        <dt>Frontend</dt><dd>Vanilla JS · PWA · Service Workers · WebRTC · Web Push (VAPID) · Web Audio API · Web Speech API</dd>
         <dt>APIs &amp; integrations</dt><dd>REST · JSON APIs · LLM APIs (streaming, failover) · AWS SigV4 request signing · Cloudflare R2 (S3 API)</dd>
-        <dt>Testing</dt><dd>Django test framework · 3,500+ automated tests across projects · regression and invariant testing</dd>
-        <dt>Infrastructure</dt><dd>Railway · Render · PythonAnywhere · Cloudflare Workers · dev/prod settings · backup rotation · Git / GitHub</dd>
+        <dt>Testing</dt><dd>pytest · Playwright · Django test framework · <span data-n="all.plus">7,300+</span> automated tests across projects · regression testing</dd>
+        <dt>Infrastructure</dt><dd>GitHub Actions · Render · Railway · Cloudflare Workers · dev/prod settings · backup rotation · Git / GitHub</dd>
         <dt>Engineering</dt><dd>System architecture · RBAC · decimal money logic · audit trails · async &amp; concurrency · auth hardening</dd>
       </dl>
     </section>
@@ -85,19 +85,19 @@
 
       <article class="r-entry">
         <div class="r-entry__head">
-          <h3>Software Developer (Freelance) · Formula D, Pullara, Kerala</h3>
+          <h3>Software Developer (Freelance) · Premium car workshop, Kerala</h3>
           <p class="r-when">2026 – Present</p>
         </div>
         <p class="r-sub">
-          <span>WorkshopOS “Titan”: Django / PostgreSQL platform (private client repository)</span>
-          <span class="r-links"><a href="https://irshaduu.github.io/portfolio/work/workshopos/">Technical overview</a><a href="https://irshaduu.github.io/portfolio/work/workshopos/#map">System map</a></span>
+          <span>WorkshopOS: one system for the whole workshop</span>
+          <span class="r-links"><a href="https://irshaduu.github.io/portfolio/work/workshopos/">How it works</a><a href="https://github.com/Irshaduu/workshopos">Code</a><a href="https://irshaduu.github.io/portfolio/work/workshopos/v1/">Version 1</a></span>
         </p>
         <ul class="r-points">
-          <li>Mapped how a fast-growing premium car workshop ran on paper job cards, WhatsApp and spreadsheets, then replaced all three with one system: job cards, inventory, supplier ledgers, payments, payroll, estimates, warranty claims, three-tier access.</li>
-          <li>Delivered <strong>49 models, 324 routes and 140 screens</strong> in 294 commits (Jan – Oct 2026), backed by <strong>3,185 automated Django tests</strong> and 71 JavaScript tests: 1.34 lines of test for every line of application code.</li>
-          <li>Built a <strong>weighted-average inventory costing engine</strong> as a date-ordered replay, chosen over FIFO so negative stock and back-dated supplier bills re-price correctly; per-batch cost is kept, so FIFO stays reconstructible.</li>
-          <li>Isolated <strong>21 view-free rule modules</strong>, each owning one question (profit and cash, invoicing, settlement, money parsing), so no figure is derived two ways; money moves in <strong>72 all-or-nothing transaction blocks</strong> under a Change History audit trail.</li>
-          <li>Hardened access with per-account and per-IP lockout, device-aware sessions with remote revocation and OTP reset; added Web Push (VAPID) and direct-to-storage photo uploads signed with stdlib AWS SigV4, verified against Amazon's test vector.</li>
+          <li>Mapped how a fast-growing premium car workshop ran on paper job cards, WhatsApp and spreadsheets, wrote it down as rules, and built one system around them: live board, job cards, bills, suppliers and stock, for the owner, the office and the floor.</li>
+          <li><strong>Version 2</strong> (since Oct 2026, in development; Python 3.14, Django 6.1, PostgreSQL 18, htmx): <strong><span data-n="workshopos.tests">6,698</span> automated tests</strong> plus <span data-n="workshopos.browser">88</span> in real browsers, <span data-n="workshopos.pulls">104</span> merged pull requests and <span data-n="workshopos.decisions">46</span> written decisions. GitHub Actions blocks a merge until every check passes.</li>
+          <li>Ten layered apps with the layers checked by a test; every query stays inside its own workshop, a page that names no permission is refused to everyone, and money is an exact decimal with rules in the database itself.</li>
+          <li><strong>Version 1</strong> (Jan – Oct 2026): <strong>49 models, 324 routes and 140 screens</strong>, with 3,185 automated Django tests and 71 JavaScript tests: 1.34 lines of test for every line of code. Tested by the owners on staging, then frozen as the specification for version 2.</li>
+          <li>Built a <strong>weighted-average inventory costing engine</strong> as a date-ordered replay, chosen over FIFO so negative stock and back-dated supplier bills re-price correctly; 21 view-free rule modules, and 72 all-or-nothing transaction blocks around the money.</li>
         </ul>
       </article>
 
@@ -126,15 +126,15 @@
           <p class="r-when"><a href="https://word-hunt-game.onrender.com">word-hunt-game.onrender.com</a></p>
         </div>
         <ul class="r-points">
-          <li><strong>Django Channels / ASGI</strong> with a six-state, server-authoritative state machine. A dropped socket marks a player disconnected, not removed, so a blip never costs their scored time bank; it reconnects with exponential backoff and full resync.</li>
-          <li>Runs at <strong>$0 a month</strong>: an in-memory channel layer removes the Redis dependency, and every sound is synthesised with the Web Audio API, so there are no audio files. Server-side rate limiting and allowlisting on broadcast events; 104 tests.</li>
+          <li><strong>Django Channels / ASGI</strong> with a six-state, server-authoritative state machine. A dropped socket never costs a player's seat: it reconnects with exponential backoff and a full resync. Voice for four, browser to browser (WebRTC).</li>
+          <li>Runs at <strong>$0 a month</strong>: an in-memory channel layer removes the Redis dependency, and game sounds are synthesised with the Web Audio API. Cut the page's work from 424 to 35 ms a second on a slowed processor; <span data-n="wordhunt.tests">289</span> tests.</li>
         </ul>
       </article>
 
       <article class="r-entry">
         <div class="r-entry__head">
           <h3>PhysioCoach: Offline-First Bilingual Rehab PWA</h3>
-          <p class="r-when"><a href="https://therapist.pythonanywhere.com">therapist.pythonanywhere.com</a></p>
+          <p class="r-when"><a href="https://github.com/Irshaduu/physio-coach">github.com/Irshaduu/physio-coach</a></p>
         </div>
         <ul class="r-points">
           <li>Hands-free post-surgery knee rehab coach, built for a real recovery and <strong>used daily through it</strong>. A localStorage queue replays sessions after network loss and Screen Wake Lock keeps the display on, so the phone is never touched mid-routine; 80 tests.</li>
@@ -145,7 +145,7 @@
       <article class="r-entry">
         <div class="r-entry__head">
           <h3>Irshad's Agent: AI Assistant with Model Failover</h3>
-          <p class="r-when"><a href="https://irshaduu.github.io/portfolio/#irshads-agent">irshaduu.github.io/portfolio</a></p>
+          <p class="r-when"><a href="https://irshaduu.github.io/portfolio/work/irshads-agent/">irshaduu.github.io/portfolio</a></p>
         </div>
         <ul class="r-points">
           <li>The assistant on this portfolio: <strong>five AI models in a failover chain</strong> on a Cloudflare Worker, plus a job-post check; 136 tests.</li>

@@ -11,15 +11,11 @@
   --rule: #d8dde7;
   --accent: #1b2c5e;
   --link: #2347ad;
-  --desk: #e8ebf1;
+  --desk: #e6e8ea;
   --bar-ink: #3a4252;
   --bar-line: rgb(58 66 82 / .28);
   --font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
-}
-/* Dark rooms keep a white sheet: only the desk around it goes dark. */
-@media (prefers-color-scheme: dark) {
-  :root { --desk: #0d1016; --bar-ink: #c9cfdb; --bar-line: rgb(201 207 219 / .3); color-scheme: dark; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -39,7 +35,7 @@ a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .doc-bar__back { margin-right: auto; color: inherit; font-weight: 500; }
 .doc-bar__updated { margin: 0 6px 0 0; font-size: 13px; opacity: .75; }
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 14px;
   border: 1px solid var(--bar-line); border-radius: 9px; background: transparent; color: inherit;
   font: 500 14px/1 var(--font); cursor: pointer; text-decoration: none;
 }
@@ -47,9 +43,6 @@ a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .btn svg { width: 16px; height: 16px; flex: none; }
 .btn--primary { border-color: var(--accent); background: var(--accent); color: #fff; }
 .btn--primary:hover { border-color: var(--accent); background: #24397a; }
-@media (prefers-color-scheme: dark) {
-  .btn--primary, .btn--primary:hover { border-color: #e9edf6; background: #e9edf6; color: #0d1016; }
-}
 
 /* ---- the sheet ---- */
 .doc {
@@ -63,6 +56,7 @@ a:hover { text-decoration: underline; text-underline-offset: .18em; }
 @media screen and (max-width: 760px) {
   .doc-bar { padding-inline: 14px; }
   .doc-bar__updated { display: none; }
+  .doc-bar__back { padding-block: 11px; }
   .doc { min-height: 0; margin: 0; padding: 24px 18px 36px; border-radius: 0; box-shadow: none; font-size: 15px; }
 }
 

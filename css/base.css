@@ -332,6 +332,19 @@
   .agent__typing i { animation: none; opacity: .6; }
 }
 
+/* The way back to the main site: the first line of the page in every era, in the era's own text
+   colour. Unlayered, so it stays readable whatever an era does to its links. 1992 leaves it alone. */
+:root:not([data-era="1992"]) .home-link { width: fit-content; margin: 0 0 14px; font-size: 14px; line-height: 1.3; text-align: left; }
+:root:not([data-era="1992"]) .home-link a { display: inline-block; padding: 6px 0; color: inherit; text-decoration: underline; text-underline-offset: .25em; }
+:root:is([data-era="1997"], [data-era="2013"], [data-era="2023"]) .home-link { margin-inline: auto; }
+/* On a wide screen the newer eras fill their first screen exactly, so there it floats at the top and moves nothing. */
+@media (min-width: 1000px) {
+  :root:is([data-era="2013"], [data-era="2023"], [data-era="2026"], [data-era="2030"]) .home-link { position: absolute; left: 50%; top: clamp(1.25rem, 4vh, 2.5rem); margin: -6px 0 0; translate: -50% 0; }
+}
+@media (min-width: 1000px) and (max-width: 1279px) {
+  :root[data-era="2026"] .home-link { left: 0; top: 4.2rem; translate: none; } /* under the instruments, which reach the middle here */
+}
+
 /* The sound switch sits small in the top right corner, in the same place and size in every
    era. Unlayered, so no era's button styles can move or resize it; eras only dress it. */
 .sound-switch {

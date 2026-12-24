@@ -3,6 +3,7 @@
 // and always somewhere to go next.
 
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { ANSWERS, DONT_KNOW, DONT_KNOW_NEXT, START, URGENT, match, nextFor, travel } from '../../js/assistant/answers.js';
@@ -134,7 +135,13 @@ test('every answer can be found, links to a real place, and names no price', () 
   assert.equal(new Set(all.map((a) => a.id)).size, all.length, 'ids are unique');
   for (const a of all) {
     assert.ok(a.phrases?.length || a.words?.length, `${a.id} has words to find it by`);
-    assert.ok(a.link === null || /^#[a-z-]+$|^resume\/$|^work\/[a-z]+\/(#[a-z]+)?$/.test(a.link), `${a.id} link`);
+    if (a.link !== null) {
+      // The agent lives on time-travel/index.html: a link is a part of that page, or another page of the site.
+      const [path, hash] = a.link.split('#');
+      const page = new URL(`../../time-travel/${path}index.html`, import.meta.url);
+      assert.ok(existsSync(page), `${a.id}: no page at ${a.link}`);
+      if (hash && hash !== 'top') assert.match(readFileSync(page, 'utf8'), new RegExp(`id="${hash}"`), `${a.id}: no part #${hash}`);
+    }
     assert.doesNotMatch(a.text, /₹|\$\d{2,}|rs\.? ?\d|per hour|lakh/i, `${a.id} names no price`);
   }
   assert.match(DONT_KNOW, /WhatsApp or email/);
