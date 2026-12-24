@@ -131,7 +131,7 @@ test('one slow model: a quick one is asked at once, not the other slow one, for 
   const next = await firstAnswer(hurried, REQUEST, { fetch, cooling: new Map(), slow, patienceMs: 4000 });
   assert.equal(next.route.name, 'Gemini Lite');
   assert.ok(performance.now() - started < 2000, 'asked long before the four seconds were over');
-  assert.deepEqual(routes(ENV).map((r) => r.starts), [2000, 4000, undefined, undefined, undefined]);
+  assert.deepEqual(routes(ENV).map((r) => r.starts), [2000, 5000, undefined, undefined, undefined]);
 });
 
 test('a slow model that still speaks first gives the answer, and the quick one isn\'t blamed for losing', async () => {
@@ -218,7 +218,7 @@ test('two visitors who meet the same slow moment count once', async () => {
   assert.equal(rest('Gemini'), 30);
 });
 
-test('slow is also: silent and then a refusal, or first after all but far too late', async () => {
+test('slow is also: silent and then a refusal, first after all but far too late, or too busy to answer', async () => {
   let refuse;
   const { now, ask, rest } = visitors({
     [GEMINI]: () => new Promise((resolve) => { refuse = () => resolve(failure(503)); }),
@@ -246,6 +246,13 @@ test('slow is also: silent and then a refusal, or first after all but far too la
   seconds = 7.5;
   await late.ask();
   assert.equal(late.rest('Gemini'), 30, 'an answer in good time ended the count');
+
+  const busy = visitors({ [GEMINI]: () => failure(503), [GEMINI_RESERVE]: () => answer('Here') });
+  for (const long of [30, 180]) {
+    assert.equal((await busy.ask()).route.name, 'Gemini Reserve');
+    assert.deepEqual([busy.rest('Gemini'), busy.rest('Gemini Reserve')], [long, 0]);
+    busy.now.add(31_000);
+  }
 });
 
 test('when nobody answers at all, the slow ones never rest for long', async () => {
@@ -290,8 +297,10 @@ test('rest times: the service\'s own wait for limits, long for set-up mistakes, 
   assert.equal(coolDown(401), 600_000);
   assert.equal(coolDown(404), 600_000);
   assert.equal(coolDown(503), 30_000);
-  // Turned away for where one request came from: no rest, the next request may be fine.
+  // Turned away for where one request came from, or for what is in it: no rest, the next may be fine.
   assert.equal(coolDown(400, null, 'User location is not supported for the API use.'), 0);
+  assert.equal(coolDown(400, null, 'Request contains an invalid argument.'), 0);
+  assert.equal(coolDown(400), 600_000); // no reason given
   assert.equal(coolDown(400, null, 'API key not valid. Please pass a valid API key.'), 600_000);
 });
 

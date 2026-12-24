@@ -84,15 +84,25 @@ which was busy. `?trace=off` (then open the agent) hides it again. Cloudflare's 
 requests a day; and it doesn't share Render's 750 free hours a month with Word Hunt, which uses
 nearly all of them.
 
-**Why the AI calls go through a Relay:** on the free plan, Cloudflare answers a visitor from many
+**Why the AIs are asked by a Relay:** two reasons, its place and its memory.
+
+Its place: on the free plan, Cloudflare answers a visitor from many
 places, and a Worker's own calls leave from that same place: a test from India landed in London,
 Frankfurt, Singapore, San Jose and Hong Kong. Gemini turns away every request from Hong Kong ("User
 location is not supported for the API use.", HTTP 400 from all three Gemini models at once), so on
 19 Oct 2026 about one question in six fell to Groq. Pinning the Worker to a US region
 (`[placement]`) didn't help: it ran in Omaha, but its calls still left from Hong Kong. Now the
-Worker hands each AI call to the **Relay**, a Durable Object Cloudflare keeps in western North
+Worker hands each question to the **Relay**, a Durable Object Cloudflare keeps in western North
 America (`locationHint: 'wnam'`), whose calls always leave from the US (San Jose, when tested). Same
-speed, 1 to 3 seconds to the first word. If the Relay can't be reached, the call goes direct.
+speed, 1 to 3 seconds to the first word. If the Relay can't be reached, the Worker asks for itself.
+
+Its memory: Cloudflare runs many copies of a Worker, each with a memory of its own. A visitor who reads
+for half a minute comes back on a new connection, to another copy: on 24 Dec 2026 a chat of five
+questions met five of them, and each asked the slow model again. There is only one Relay, so since that
+day it runs the whole chain (`chain.js`) and knows who is resting, for every visitor. Cloudflare puts it
+to sleep after 10 idle seconds and clears its memory, so it also writes the rests down in its own small
+storage: the names of the services and times, nothing about a visitor. A second model no longer costs a
+second trip across the ocean either. The visitor's share is still counted by each copy.
 
 ## The job-fit check
 
@@ -181,7 +191,7 @@ it 47 tricky questions and 7 job posts after every change, including the first r
 
 | File | What it does |
 |---|---|
-| `worker/index.js` | The server: checks each question, keeps each visitor to a fair share, streams the answer |
+| `worker/index.js` | The server: checks each question, keeps each visitor to a fair share, and the Relay, which asks the AIs and streams the answer |
 | `worker/chain.js` | Asks Gemini Flash, then a second Flash, then Flash-Lite, then Groq, then GLM on Workers AI. A service that fails rests for a while, so the next visitor skips it. When one is slow, a quick one is asked as well |
 | `worker/prompt.js` | Who the assistant is, how it talks, and where the visitor is |
 | `worker/facts.js` | Everything the AI may say about Irshad: only what the public pages say |
@@ -412,18 +422,17 @@ and use `http://localhost:8787` as the test bench's **Server**.
   two itself, so the strongest model still wins. A job post takes every model longer, so there a
   model gets its full 8 seconds, and only the second slow one is left out.
 - **Slow twice in a row, a longer rest.** Slow once may be chance, so a slow model rests for 30
-  seconds. The next time, a Flash that was slow gets only its usual time (2 seconds, the reserve 4)
-  before a quick one is asked as well. Slow again, it rests for 3 minutes: a visitor reads for longer
-  than 30 seconds, so the wait came back at every question. An answer in good time ends the count. Once
-  one Flash was slow twice, one slow answer is enough for the other. Flash-Lite never gets the longer
-  rest: when it is slow too, that would hand more answers to the backups, and they are weaker.
-- **Late is slow, even when it comes first.** On 24 Dec 2026 the first Flash did speak, only after 7 to
-  10 seconds, question after question. Counted as good answers, those kept the longer rest from ever
-  starting in a real chat. So a first word after more than 7 seconds is slow (on a normal day the
-  slowest was 6.6, from the reserve). Tried on chats of 12 questions with a made-up clock and Google as
-  slow as that day: the average wait is 4.3 seconds, where rests of 30 seconds alone gave 7.3. With only
-  the first Flash that slow, the reserve gets its turn, and the two of them give 56 of 100 answers
-  instead of 23. A normal day is unchanged.
+  seconds, and the next time the first Flash gets only its usual 2 seconds before a quick one is asked
+  as well. Slow again, it rests for 3 minutes: a visitor reads for longer than 30 seconds, so the wait
+  came back at every question. An answer in good time ends the count. Once one Flash was slow twice, one
+  slow answer is enough for the other. Flash-Lite never gets the longer rest: when it is slow too, that
+  would hand more answers to the backups, and they are weaker.
+- **What counts as slow.** On 24 Dec 2026 Google was overloaded in three ways within two hours: silent
+  for 8 seconds and more; a first word only after 7 to 10 seconds; and "high demand" (HTTP 503), which
+  took up to 3.3 seconds to say. All three count. A first word is late after 7 seconds: on a normal day
+  the slowest was 6.6, from the reserve. Two live chats of that day, played again in real time with every
+  question on another copy of the Worker: 8.1 seconds to the first word on average became 4.3, and 5.5
+  became 3.4. From the third question on it is about 2.5. A normal day is the same as before.
 - **Streamed.** The answer appears word by word, as the AI writes it. Any formatting the AI slips
   in (bold, lists) is taken out before it's shown.
 - **Room to think.** Gemini counts its hidden thinking in `max_tokens`. At 1024, a job post that

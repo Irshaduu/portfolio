@@ -3,8 +3,8 @@
 //
 // A service that fails is rested for a while (a "cool-down"), so the next visitors go straight to
 // the one that works instead of waiting on the broken one first. The cool-downs, and how often a
-// Flash was slow in a row, live in the Worker's memory: a fresh Worker starts with none, which only
-// costs one extra try.
+// Flash was slow in a row, live in the Relay's memory (index.js), one for all visitors. A fresh Relay
+// starts with none, which only costs one extra try.
 
 import { textDeltas } from './sse.js';
 
@@ -34,7 +34,7 @@ export function routes(env) {
   return [
     // Gemini 3 always thinks a little before it answers: as little as each model allows.
     { name: 'Gemini', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, extra: { reasoning_effort: env.GEMINI_THINKING || 'low' }, starts: 2 * SECOND },
-    { name: 'Gemini Reserve', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_RESERVE_MODEL, extra: { reasoning_effort: 'low' }, starts: 4 * SECOND },
+    { name: 'Gemini Reserve', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_RESERVE_MODEL, extra: { reasoning_effort: 'low' }, starts: 5 * SECOND },
     { name: 'Gemini Lite', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_LITE_MODEL, extra: { reasoning_effort: 'low' }, quick: true },
     {
       name: 'Groq',
@@ -91,8 +91,9 @@ const workersAI = (ai) => async ({ model, ...input }, signal) => {
 
 // How long to rest a service after a failure. `said` is the service's own reason.
 export function coolDown(status, retryAfter, said = '') {
-  // Turned away for where this one request came from, not for good: the next may be fine.
-  if (status === 400 && /location is not supported/i.test(said)) return 0;
+  // Turned away for where this one request came from, or for something in it, not for good: the next
+  // may be fine. (A wrong key or model names the key or the model.)
+  if (status === 400 && said && !/api key|model/i.test(said)) return 0;
   if (status === 429) {
     // Rate limited. Respect the service's own "try again after", within reason.
     const seconds = Number(retryAfter);
@@ -154,6 +155,7 @@ export async function firstAnswer(list, request, { fetch, cooling, slow = new Ma
           const said = refusal.match(/"message"\s*:\s*"([^"]{1,300})/)?.[1] ?? refusal.slice(0, 300);
           rest(route, coolDown(res.status, res.headers.get('retry-after'), said));
           attempt.entry.why = `HTTP ${res.status}`;
+          attempt.busy = res.status >= 500;
           log({ service: route.name, status: res.status, said });
           return null;
         }
@@ -185,9 +187,9 @@ export async function firstAnswer(list, request, { fetch, cooling, slow = new Ma
   };
 
   // One has spoken. The others stop, and the slow ones rest, or the next visitor would wait for them too.
-  // Slow is: silent past its patience while another one answered, or first after all, but later than any
-  // first word on a normal day (6.6 seconds, the reserve). On 24 Dec 2026 the first Flash spoke, only
-  // after 7 to 10 seconds, question after question.
+  // Slow is, all three seen on 24 Dec 2026: silent past its patience while another one answered; first
+  // after all, but later than any first word on a normal day (6.6 seconds, the reserve); or too busy to
+  // answer ("high demand", a 503, which took the reserve up to 3.3 seconds to say).
   //
   // Slow once may be chance: 30 seconds of rest, and the next time a quick one is asked as soon as this
   // one is over its usual time. A Flash that is slow again rests for 3 minutes, because a visitor who reads
@@ -205,7 +207,7 @@ export async function firstAnswer(list, request, { fetch, cooling, slow = new Ma
       other.cut = true;
       other.abort.abort();
     }
-    const late = asked.filter((other) => (other === attempt ? crawled : other.late));
+    const late = asked.filter((other) => (other === attempt ? crawled : other.late || other.busy));
     for (const { route, at } of late) {
       const last = slow.get(route.name) ?? { times: 0, seen: 0 };
       // Asked before it was last seen slow: that's the same slow moment, met by two visitors at once.

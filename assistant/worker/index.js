@@ -23,42 +23,85 @@ const MAX_QUESTION = 600; // characters in one question
 const MAX_ANSWER = 4000; // characters kept of one earlier turn sent back as context
 const MAX_POST = 6000; // characters in one job post
 
-// Shared by every request this Worker handles (see chain.js and limits.js for why memory is enough).
-const cooling = new Map();
-const slow = new Map();
+// This copy's own memory: each visitor's share (limits.js says why that's enough), and who is resting,
+// for when the Relay can't be reached.
 const allow = makeLimiter();
+const own = { fetch: (...args) => fetch(...args), cooling: new Map(), slow: new Map() };
 
 export default {
-  fetch: (request, env) => handle(request, env, { fetch: relayed(env), cooling, slow, allow }),
+  fetch: (request, env) => handle(request, env, { ask: relayed(env), allow }),
 };
 
-// The AI services are called from the Relay below, which Cloudflare keeps in western North America.
-// A Worker's own calls leave from wherever the visitor reached Cloudflare, and on the free plan a
-// visitor in India may reach it in Hong Kong, where Gemini turns every request away ("User location
-// is not supported for the API use."). The Relay's calls always leave from the US. If the Relay
-// can't be reached, the call goes direct, as it used to.
-const RELAY_HOSTS = ['generativelanguage.googleapis.com', 'api.groq.com'];
+// The AIs are asked by the Relay, one Durable Object that Cloudflare keeps in western North America.
+//
+// For its place: a Worker's own calls leave from wherever the visitor reached Cloudflare, and on the
+// free plan a visitor in India may reach it in Hong Kong, where Gemini turns every request away ("User
+// location is not supported for the API use."). The Relay's calls always leave from the US.
+//
+// For its memory: Cloudflare runs many copies of this Worker, and a visitor who reads for half a minute
+// comes back on a new connection, to another copy. On 24 Dec 2026 a chat of five questions met five of
+// them, and each asked the slow service again. There is only one Relay, so it knows who is resting.
+//
+// If the Relay can't be reached, this copy asks for itself.
 function relayed(env) {
-  if (!env.RELAY) return (...args) => fetch(...args);
+  if (!env.RELAY) return (question) => answer(question, env, own);
   const relay = env.RELAY.get(env.RELAY.idFromName('ai'), { locationHint: 'wnam' });
-  return async (url, init = {}) => {
-    try {
-      return await relay.fetch('https://relay/', { method: 'POST', headers: { ...init.headers, 'x-relay-to': url }, body: init.body, signal: init.signal });
-    } catch (error) {
-      if (init.signal?.aborted) throw error;
-      return fetch(url, init);
-    }
+  return async (question) => {
+    const res = await relay.fetch('https://relay/', { method: 'POST', body: JSON.stringify(question) }).catch(() => null);
+    return res?.headers.has('x-answered') ? res : answer(question, env, own);
   };
 }
 
 export class Relay {
-  async fetch(request) {
-    const to = request.headers.get('x-relay-to') ?? '';
-    if (!RELAY_HOSTS.includes(URL.canParse(to) ? new URL(to).hostname : '')) return new Response('Not found.', { status: 404 });
-    const headers = new Headers(request.headers);
-    headers.delete('x-relay-to');
-    return fetch(to, { method: 'POST', headers, body: request.body, signal: request.signal });
+  // Cloudflare puts the Relay to sleep when nobody asks for a few seconds, and it wakes up knowing
+  // nothing. So who is resting is also written down: the names of the services and times, nothing else.
+  constructor(state, env) {
+    this.env = env;
+    this.storage = state.storage;
+    this.memory = { fetch: (...args) => fetch(...args), cooling: new Map(), slow: new Map() };
+    this.awake = state.blockConcurrencyWhile(async () => {
+      this.written = await this.storage.get('rests').catch(() => null) ?? '[[],[]]';
+      const [cooling, slow] = JSON.parse(this.written);
+      Object.assign(this.memory, { cooling: new Map(cooling), slow: new Map(slow) });
+    });
   }
+
+  async fetch(request) {
+    await this.awake;
+    const question = await request.json().catch(() => null);
+    if (!question?.call?.messages) return new Response('Not a question.', { status: 400 });
+    const res = await answer(question, this.env, this.memory);
+    const rests = JSON.stringify([[...this.memory.cooling], [...this.memory.slow]]);
+    if (rests !== this.written) {
+      this.written = rests;
+      this.storage.put('rests', rests, { allowUnconfirmed: true }).catch(() => {}); // the visitor doesn't wait for it
+    }
+    return res;
+  }
+}
+
+// One question for the AIs, asked by the Relay, or by this copy alone. The answer comes back as the
+// events the page reads, word by word, or as a 503 that says how long until one of them is free.
+// `x-answered` says who answered and what was tried: for the logs, never sent on to the page.
+export async function answer({ call, fit = false, only = null, left = null, colo = null }, env, memory) {
+  // A refusal is logged with the service's own reason and the data centre the question came in at.
+  const log = (refused) => console.log(JSON.stringify({ ...refused, colo }));
+  // A job post takes every service longer (Flash-Lite about 6 seconds to its first word), so there none
+  // is hurried: one is slow only when it's given up on. That says little about a short question, so it
+  // isn't remembered for the next one.
+  const list = routes(env).filter((r) => !only || r.name === only);
+  const result = await firstAnswer(list, call, { log, ...(fit && { patienceMs: 8000 }), ...memory, slow: fit ? undefined : memory.slow });
+  const tried = result.tried.map(({ name, why }) => `${name}: ${why}`);
+  const headers = { 'x-answered': JSON.stringify({ by: result.route?.name ?? null, tried }) };
+  if (!result.route) {
+    // When the first one is free again, for the page's "back in 0:52". Each rests as chain.js decided.
+    const free = routes(env).filter((r) => r.key && r.model).map((r) => memory.cooling.get(r.name) ?? 0);
+    const wait = Math.min(3600, Math.max(5, Math.ceil((Math.min(...free) - Date.now()) / 1000)));
+    return json({ error: 'No AI service is free right now.', fallback: true, tried, wait }, 503, { ...headers, 'retry-after': String(wait) });
+  }
+  return new Response(events(result, tried, left), {
+    headers: { ...headers, 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store' },
+  });
 }
 
 export async function handle(request, env, deps) {
@@ -117,31 +160,21 @@ export async function handle(request, env, deps) {
   const call = fit
     ? { messages: buildFitMessages(asked), temperature: 0.2, max_tokens: 4096 }
     : { messages: buildMessages(asked, readContext(body.context)), temperature: 0.5, max_tokens: 2048 };
-  // A refusal is logged with the service's own reason and the data centre the question came in at.
-  const log = (refused) => console.log(JSON.stringify({ ...refused, colo: request.cf?.colo ?? null }));
   // The exam can ask one service alone (x-exam-only: GLM), to judge a backup without spending the
   // Geminis' day. Only with the exam key: visitors always get the whole chain.
   const only = examining ? request.headers.get('x-exam-only') : null;
-  // A job post takes every service longer (Flash-Lite about 6 seconds to its first word), so there none
-  // is hurried: one is slow only when it's given up on. That says little about a short question, so it
-  // doesn't count towards a long rest.
-  const result = await firstAnswer(routes(env).filter((r) => !only || r.name === only), call, { log, ...(fit && { patienceMs: 8000 }), ...deps, slow: fit ? undefined : deps.slow });
-  const tried = result.tried.map(({ name, why }) => `${name}: ${why}`);
+  // Near the end of their day's share, the page says "5 left today", so a long chat never ends by surprise.
+  const today = examining || typeof deps.allow.left !== 'function' ? null : deps.allow.left(visitor);
+  const question = { call, fit, only, left: today !== null && today <= 5 ? today : null, colo: request.cf?.colo ?? null };
+  const res = await (deps.ask ? deps.ask(question) : answer(question, env, deps));
   // What the logs keep: what was asked for, which service answered and how long it took. Never
   // the question or the job post.
-  console.log(JSON.stringify({ path: url.pathname, by: result.route?.name ?? null, tried, ms: Date.now() - started }));
+  console.log(JSON.stringify({ path: url.pathname, ...JSON.parse(res.headers.get('x-answered')), ms: Date.now() - started }));
 
-  if (!result.route) {
-    // When the first one is free again, for the page's "back in 0:52". Each rests as chain.js decided.
-    const free = routes(env).filter((r) => r.key && r.model).map((r) => deps.cooling.get(r.name) ?? 0);
-    const wait = Math.min(3600, Math.max(5, Math.ceil((Math.min(...free) - Date.now()) / 1000)));
-    return json({ error: 'No AI service is free right now.', fallback: true, tried, wait }, 503, { ...cors, 'retry-after': String(wait) });
-  }
-  // Near the end of their day's share, the page says "5 left today", so a long chat never ends by surprise.
-  const left = examining || typeof deps.allow.left !== 'function' ? null : deps.allow.left(visitor);
-  return new Response(relay(result, tried, left !== null && left <= 5 ? left : null), {
-    headers: { ...cors, 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store' },
-  });
+  const headers = new Headers(res.headers);
+  headers.delete('x-answered');
+  for (const [name, value] of Object.entries(cors)) headers.set(name, value);
+  return new Response(res.body, { status: res.status, headers });
 }
 
 // The visitor's conversation, checked and trimmed, or null if it isn't one. Only the new question
@@ -183,7 +216,7 @@ export function readContext(context) {
 }
 
 // The answer, as server-sent events the page reads as they arrive.
-function relay({ route, first, rest, abort }, tried, left) {
+function events({ route, first, rest, abort }, tried, left) {
   const encoder = new TextEncoder();
   const event = (name, data) => encoder.encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`);
   let opened = false;

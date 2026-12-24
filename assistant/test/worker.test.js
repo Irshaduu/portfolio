@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { handle, readContext, readHistory, readPost } from '../worker/index.js';
+import worker, { handle, readContext, readHistory, readPost, Relay } from '../worker/index.js';
 import { makeLimiter } from '../worker/limits.js';
 import { buildMessages, keralaTime, NAME, SECTIONS } from '../worker/prompt.js';
 import { NAME as PAGE_NAME } from '../../js/assistant/answers.js';
@@ -293,4 +293,73 @@ test('slow answers in the chat are counted from one visitor to the next, slow jo
   };
   assert.equal(await late(fitRequest(DJANGO_POST)), 0);
   assert.equal(await late(ask(question('Hi'))), 30);
+});
+
+// The Relay as every copy of the Worker sees it: one Durable Object behind a binding.
+const binding = (fetch) => ({ ...ENV, RELAY: { idFromName: (name) => name, get: () => ({ fetch }) } });
+const relayWith = (byService, disk = new Map()) => {
+  const storage = { get: async (key) => disk.get(key), put: async (key, value) => { disk.set(key, value); } };
+  const relay = new Relay({ storage, blockConcurrencyWhile: (load) => load() }, ENV);
+  const { fetch, calls } = fakeFetch(byService);
+  relay.memory.fetch = fetch;
+  return { relay, calls, env: binding(async (url, init) => relay.fetch(new Request(url, init))) };
+};
+
+test('the Relay asks the AIs and remembers who is resting, for every copy of the Worker', async () => {
+  const services = { [GEMINI]: () => failure(503), [GEMINI_RESERVE]: () => answer('Here.') };
+  const visit = async (env) => {
+    const res = await worker.fetch(ask(question('Hi')), env);
+    assert.equal(res.headers.get('access-control-allow-origin'), SITE);
+    assert.equal(res.headers.get('content-type'), 'text/event-stream; charset=utf-8');
+    assert.equal(res.headers.get('x-answered'), null, 'only for the logs');
+    const [[, { tried }], [, { t }]] = await events(res);
+    assert.equal(t, 'Here.');
+    return tried[0];
+  };
+  const one = relayWith(services), other = relayWith(services);
+  assert.equal(await visit(one.env), 'Gemini: HTTP 503');
+  assert.equal(await visit(one.env), 'Gemini: resting');
+  assert.equal(await visit(other.env), 'Gemini: HTTP 503', 'the memory is the Relay\'s, not this copy\'s');
+  assert.deepEqual(one.calls.map((c) => c.model), [GEMINI, GEMINI_RESERVE, GEMINI_RESERVE]);
+
+  // Asleep and awake again, it still knows: a new Relay with the same storage.
+  const disk = new Map();
+  assert.equal(await visit(relayWith(services, disk).env), 'Gemini: HTTP 503');
+  assert.equal(await visit(relayWith(services, disk).env), 'Gemini: resting');
+  assert.deepEqual([...disk.keys()], ['rests']);
+  assert.match(disk.get('rests'), /^\[\[\["Gemini",\d+\]\],\[\["Gemini",\{"times":1,"seen":\d+\}\]\]\]$/, 'names and times, nothing else');
+
+  // Its storage is broken: it answers all the same.
+  const broken = { get() { throw new Error('no storage'); }, set() { throw new Error('no storage'); } };
+  assert.equal(await visit(relayWith(services, broken).env), 'Gemini: HTTP 503');
+
+  // Something else than a question, from an older copy during an update: refused, and nobody rests for it.
+  const odd = await one.relay.fetch(new Request('https://relay/', { method: 'POST', body: '{"model":"gemini-test"}' }));
+  assert.equal(odd.status, 400);
+  assert.equal(one.calls.length, 3);
+});
+
+test('when the Relay can\'t be reached or doesn\'t understand, the Worker asks for itself', async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = fakeFetch({ [GEMINI]: () => answer('On my own.') }).fetch;
+  try {
+    for (const relay of [async () => { throw new Error('unreachable'); }, async () => new Response('Not a question.', { status: 400 })]) {
+      const [, text] = await events(await worker.fetch(ask(question('Hi')), binding(relay)));
+      assert.deepEqual(text, ['text', { t: 'On my own.' }]);
+    }
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test('a visitor who leaves stops the AI, through the Relay too', async () => {
+  const endless = () => new Response(new ReadableStream({
+    start: (stream) => stream.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"Once"}}]}\n\n')),
+  }), { headers: { 'content-type': 'text/event-stream' } });
+  const { env, calls } = relayWith({ [GEMINI]: endless });
+  const reader = (await worker.fetch(ask(question('Tell me a story')), env)).body.getReader();
+  assert.match(new TextDecoder().decode((await reader.read()).value), /^event: meta/);
+  assert.equal(calls[0].init.signal.aborted, false);
+  await reader.cancel();
+  assert.equal(calls[0].init.signal.aborted, true);
 });
