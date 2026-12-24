@@ -28,12 +28,13 @@ const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/com
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 
-// quick: fast enough to step in when another one is slow.
+// quick: fast enough to step in when another one is slow. starts: how long a Flash usually needs to its
+// first word, all it gets when it was slow the last time.
 export function routes(env) {
   return [
     // Gemini 3 always thinks a little before it answers: as little as each model allows.
-    { name: 'Gemini', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, extra: { reasoning_effort: env.GEMINI_THINKING || 'low' } },
-    { name: 'Gemini Reserve', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_RESERVE_MODEL, extra: { reasoning_effort: 'low' } },
+    { name: 'Gemini', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, extra: { reasoning_effort: env.GEMINI_THINKING || 'low' }, starts: 2 * SECOND },
+    { name: 'Gemini Reserve', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_RESERVE_MODEL, extra: { reasoning_effort: 'low' }, starts: 4 * SECOND },
     { name: 'Gemini Lite', url: GEMINI, key: env.GEMINI_API_KEY, model: env.GEMINI_LITE_MODEL, extra: { reasoning_effort: 'low' }, quick: true },
     {
       name: 'Groq',
@@ -135,7 +136,7 @@ export async function firstAnswer(list, request, { fetch, cooling, slow = new Ma
         attempt.late = true;
         attempt.entry.why = 'too slow';
         resolve(null);
-      }, patienceMs);
+      }, slow.has(route.name) ? Math.min(patienceMs, route.starts) : patienceMs);
     });
     attempt.answer = (async () => {
       try {
@@ -184,22 +185,27 @@ export async function firstAnswer(list, request, { fetch, cooling, slow = new Ma
   };
 
   // One has spoken. The others stop, and the slow ones rest, or the next visitor would wait for them too.
-  // Slow once may be chance: 30 seconds. A Flash that is slow again the next time it's asked rests for
-  // 5 minutes, because a visitor who reads for a minute between questions would otherwise wait for it at
-  // every one. An answer from it ends that. When Google is overloaded both Flash models can be slow
-  // (24 Dec 2026), so once one of them was slow twice, once is enough for the other. The Flash that wasn't
-  // asked rests as well, but only for 30 seconds if it was fine the last time: then it has its turn, at
-  // full power. A quick one never rests for long: when Flash-Lite is slow too, that would hand more of the
-  // answers to the backups, and they are weaker.
+  // Slow is: silent past its patience while another one answered, or first after all, but later than any
+  // first word on a normal day (6.6 seconds, the reserve). On 24 Dec 2026 the first Flash spoke, only
+  // after 7 to 10 seconds, question after question.
+  //
+  // Slow once may be chance: 30 seconds of rest, and the next time a quick one is asked as soon as this
+  // one is over its usual time. A Flash that is slow again rests for 3 minutes, because a visitor who reads
+  // for a minute between questions would otherwise wait for it at every one. An answer in good time ends
+  // that. When Google is overloaded both Flash models can be slow, so once one of them was slow twice, once
+  // is enough for the other. The Flash that wasn't asked rests as well, but only for 30 seconds if it was
+  // fine the last time: then it has its turn, at full power. A quick one never rests for long: when
+  // Flash-Lite is slow too, that would hand more of the answers to the backups, and they are weaker.
   const finish = ({ attempt, first, pieces }) => {
-    slow.delete(attempt.route.name);
+    const crawled = !attempt.route.quick && now() - attempt.at > Math.max(7 * SECOND, patienceMs); // a job post may take its 8
+    if (!crawled) slow.delete(attempt.route.name);
     for (const other of asked) {
       if (other === attempt) continue;
       if (other.entry.why === 'answered') other.entry.why = 'not needed'; // both spoke at once
       other.cut = true;
       other.abort.abort();
     }
-    const late = asked.filter((other) => other !== attempt && other.late);
+    const late = asked.filter((other) => (other === attempt ? crawled : other.late));
     for (const { route, at } of late) {
       const last = slow.get(route.name) ?? { times: 0, seen: 0 };
       // Asked before it was last seen slow: that's the same slow moment, met by two visitors at once.
@@ -207,7 +213,7 @@ export async function firstAnswer(list, request, { fetch, cooling, slow = new Ma
     }
     const twice = [...slow.values()].some(({ times }) => times > 1);
     const resting = late.length ? [...late.map(({ route }) => route), ...queue.filter((route) => !route.quick)] : [];
-    for (const route of resting) rest(route, twice && slow.has(route.name) ? 5 * MINUTE : 30 * SECOND);
+    for (const route of resting) rest(route, twice && slow.has(route.name) ? 3 * MINUTE : 30 * SECOND);
     return { route: attempt.route, first, rest: pieces, tried, abort: attempt.abort };
   };
 

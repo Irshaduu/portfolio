@@ -124,6 +124,14 @@ test('one slow model: a quick one is asked at once, not the other slow one, for 
 
   await firstAnswer(routes(ENV), REQUEST, { fetch, cooling, now, patienceMs: 15 });
   assert.deepEqual(calls.map((c) => c.model), [GEMINI, GEMINI_LITE, GEMINI_LITE]);
+
+  // A Flash that was slow the last time gets only its usual time, not the whole patience.
+  const slow = new Map([['Gemini', { times: 1, seen: 0 }]]), started = performance.now();
+  const hurried = routes(ENV).map((r) => (r.starts ? { ...r, starts: 15 } : r));
+  const next = await firstAnswer(hurried, REQUEST, { fetch, cooling: new Map(), slow, patienceMs: 4000 });
+  assert.equal(next.route.name, 'Gemini Lite');
+  assert.ok(performance.now() - started < 2000, 'asked long before the four seconds were over');
+  assert.deepEqual(routes(ENV).map((r) => r.starts), [2000, 4000, undefined, undefined, undefined]);
 });
 
 test('a slow model that still speaks first gives the answer, and the quick one isn\'t blamed for losing', async () => {
@@ -164,19 +172,19 @@ const visitors = (byService, options) => {
   };
 };
 
-test('slow twice in a row: five minutes of rest, the other Flash gets its turn, and an answer ends the count', async () => {
+test('slow twice in a row: three minutes of rest, the other Flash gets its turn, and an answer ends the count', async () => {
   let gemini = silent;
   const { now, ask, rest } = visitors({ [GEMINI]: (init) => gemini(init), [GEMINI_RESERVE]: () => answer('My turn'), [GEMINI_LITE]: () => answer('Quick') });
   assert.equal((await ask()).route.name, 'Gemini Lite');
   assert.equal(rest('Gemini'), 30, 'once may be chance');
   now.add(31_000);
   assert.equal((await ask()).route.name, 'Gemini Lite');
-  assert.equal(rest('Gemini'), 300, 'slow again');
+  assert.equal(rest('Gemini'), 180, 'slow again');
   assert.equal(rest('Gemini Reserve'), 30, 'it was not asked, and was never slow');
   now.add(31_000);
   assert.equal((await ask()).route.name, 'Gemini Reserve');
 
-  now.add(300_000);
+  now.add(180_000);
   gemini = () => answer('Back');
   assert.equal((await ask()).route.name, 'Gemini');
   gemini = silent;
@@ -184,7 +192,7 @@ test('slow twice in a row: five minutes of rest, the other Flash gets its turn, 
   assert.equal(rest('Gemini'), 30, 'its answer ended the count');
 });
 
-test('all of Google slow: both Flash models rest for five minutes, then one is tried for the two; Lite never rests for long', async () => {
+test('all of Google slow: both Flash models rest for three minutes, then one is tried for the two; Lite never rests for long', async () => {
   let lite = silent;
   const { now, calls, ask, rest } = visitors({ [GEMINI]: silent, [GEMINI_RESERVE]: silent, [GEMINI_LITE]: (init) => lite(init), [GROQ]: () => answer('Backup') });
   for (let i = 0; i < 2; i++) {
@@ -194,12 +202,12 @@ test('all of Google slow: both Flash models rest for five minutes, then one is t
   }
   lite = () => answer('Quick');
   await ask(); // the Reserve's turn: with Gemini slow twice, once is enough for it
-  assert.equal(rest('Gemini Reserve'), 300);
+  assert.equal(rest('Gemini Reserve'), 180);
   now.add(31_000);
   assert.deepEqual((await ask()).tried.map((t) => t.why), ['resting', 'resting', 'answered']);
-  now.add(300_000);
+  now.add(180_000);
   await ask();
-  assert.deepEqual([rest('Gemini'), rest('Gemini Reserve')], [300, 300]);
+  assert.deepEqual([rest('Gemini'), rest('Gemini Reserve')], [180, 180]);
   const both = [GEMINI, GEMINI_LITE, GROQ];
   assert.deepEqual(calls.map((c) => c.model), [...both, ...both, GEMINI_RESERVE, GEMINI_LITE, GEMINI_LITE, GEMINI, GEMINI_LITE]);
 });
@@ -210,7 +218,7 @@ test('two visitors who meet the same slow moment count once', async () => {
   assert.equal(rest('Gemini'), 30);
 });
 
-test('a model that is silent first and then refuses was slow too', async () => {
+test('slow is also: silent and then a refusal, or first after all but far too late', async () => {
   let refuse;
   const { now, ask, rest } = visitors({
     [GEMINI]: () => new Promise((resolve) => { refuse = () => resolve(failure(503)); }),
@@ -220,7 +228,24 @@ test('a model that is silent first and then refuses was slow too', async () => {
   assert.equal(rest('Gemini'), 30);
   now.add(31_000);
   await ask();
-  assert.equal(rest('Gemini'), 300);
+  assert.equal(rest('Gemini'), 180);
+
+  let seconds = 6.6; // the slowest first word on a normal day
+  const late = visitors({ [GEMINI]: () => { late.now.add(seconds * 1000); return answer('At last'); } });
+  await late.ask();
+  assert.equal(late.rest('Gemini'), 0, 'in good time');
+  seconds = 7.5;
+  for (const long of [30, 180]) {
+    assert.equal((await late.ask()).first, 'At last');
+    assert.deepEqual([late.rest('Gemini'), late.rest('Gemini Reserve')], [long, 30]);
+    late.now.add(long * 1000);
+  }
+  seconds = 2;
+  await late.ask();
+  assert.equal(late.rest('Gemini'), 0);
+  seconds = 7.5;
+  await late.ask();
+  assert.equal(late.rest('Gemini'), 30, 'an answer in good time ended the count');
 });
 
 test('when nobody answers at all, the slow ones never rest for long', async () => {

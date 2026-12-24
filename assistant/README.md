@@ -399,7 +399,7 @@ and use `http://localhost:8787` as the test bench's **Server**.
 - **The keys never reach the page.** The Worker holds them as Cloudflare secrets; the page only
   knows the Worker's address.
 - **Failover that learns.** A service that fails rests: as long as it asks after a rate limit,
-  10 minutes after a wrong key or model, 30 seconds after an outage or a slow answer, 5 minutes
+  10 minutes after a wrong key or model, 30 seconds after an outage or a slow answer, 3 minutes
   when a Flash is slow again. The next visitors go straight to the one that works.
 - **An answer only counts once it says something.** A service that replies "200 OK" with nothing
   in it, or takes more than 8 seconds to start, is passed over for the next one.
@@ -411,15 +411,19 @@ and use `http://localhost:8787` as the test bench's **Server**.
   has needed up to 5.2 on a normal day (seen from the page, 19 Oct 2026), and a quick one needs about
   two itself, so the strongest model still wins. A job post takes every model longer, so there a
   model gets its full 8 seconds, and only the second slow one is left out.
-- **Slow twice in a row, a long rest.** Slow once may be chance, so a slow model rests for 30 seconds.
-  A Flash that is slow again the next time it's asked rests for 5 minutes: a visitor reads for longer
-  than 30 seconds, so the wait came back at every question. An answer from it ends that. Once one Flash
-  was slow twice, one slow answer is enough for the other: when Google is overloaded, both can be slow,
-  as on 24 Dec 2026. Tried on chats of 12 questions with a made-up clock: with both Flash models silent,
-  the average wait went from 7.3 to 4.2 seconds. With only the first one silent, the second gets its
-  turn and answers 72 of 100 questions; before, Flash-Lite had to answer them all. A normal day is
-  unchanged. Flash-Lite never gets the long rest: in an hour when it is slow too, that was faster still,
-  but it handed more answers to the backups, and they are weaker.
+- **Slow twice in a row, a longer rest.** Slow once may be chance, so a slow model rests for 30
+  seconds. The next time, a Flash that was slow gets only its usual time (2 seconds, the reserve 4)
+  before a quick one is asked as well. Slow again, it rests for 3 minutes: a visitor reads for longer
+  than 30 seconds, so the wait came back at every question. An answer in good time ends the count. Once
+  one Flash was slow twice, one slow answer is enough for the other. Flash-Lite never gets the longer
+  rest: when it is slow too, that would hand more answers to the backups, and they are weaker.
+- **Late is slow, even when it comes first.** On 24 Dec 2026 the first Flash did speak, only after 7 to
+  10 seconds, question after question. Counted as good answers, those kept the longer rest from ever
+  starting in a real chat. So a first word after more than 7 seconds is slow (on a normal day the
+  slowest was 6.6, from the reserve). Tried on chats of 12 questions with a made-up clock and Google as
+  slow as that day: the average wait is 4.3 seconds, where rests of 30 seconds alone gave 7.3. With only
+  the first Flash that slow, the reserve gets its turn, and the two of them give 56 of 100 answers
+  instead of 23. A normal day is unchanged.
 - **Streamed.** The answer appears word by word, as the AI writes it. Any formatting the AI slips
   in (bold, lists) is taken out before it's shown.
 - **Room to think.** Gemini counts its hidden thinking in `max_tokens`. At 1024, a job post that

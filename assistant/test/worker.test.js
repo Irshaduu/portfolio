@@ -283,5 +283,14 @@ test('slow answers in the chat are counted from one visitor to the next, slow jo
   assert.equal(await visit(fitRequest(DJANGO_POST)), 30);
   assert.equal(await visit(fitRequest(DJANGO_POST)), 30);
   assert.equal(await visit(ask(question('Hi'))), 30);
-  assert.equal(await visit(ask(question('Hi'))), 300);
+  assert.equal(await visit(ask(question('Hi'))), 180);
+
+  // Answered, but only after 7.5 seconds: far too late for a question, normal for a job post.
+  const late = async (request) => {
+    now += 181_000;
+    await (await handle(request, ENV, { ...fakeFetch({ [GEMINI]: () => { now += 7_500; return answer('Here.'); } }), cooling, slow: new Map(), allow: () => true, now: () => now })).text();
+    return Math.max(0, cooling.get('Gemini') - now) / 1000;
+  };
+  assert.equal(await late(fitRequest(DJANGO_POST)), 0);
+  assert.equal(await late(ask(question('Hi'))), 30);
 });
