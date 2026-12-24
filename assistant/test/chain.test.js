@@ -152,6 +152,86 @@ test('a slow hour never shortens a longer rest', async () => {
   assert.equal(cooling.get('Gemini Reserve'), now() + 3_600_000);
 });
 
+// Several questions in a row, from one visitor to the next: the same rests, the same count of slow
+// answers, and a clock that is moved by hand.
+const visitors = (byService, options) => {
+  const now = clock(), cooling = new Map(), slow = new Map();
+  const { fetch, calls } = fakeFetch(byService);
+  return {
+    now, calls,
+    ask: () => firstAnswer(routes(ENV), REQUEST, { fetch, cooling, slow, now, patienceMs: 15, ...options }),
+    rest: (name) => Math.max(0, (cooling.get(name) ?? 0) - now()) / 1000, // seconds left
+  };
+};
+
+test('slow twice in a row: five minutes of rest, the other Flash gets its turn, and an answer ends the count', async () => {
+  let gemini = silent;
+  const { now, ask, rest } = visitors({ [GEMINI]: (init) => gemini(init), [GEMINI_RESERVE]: () => answer('My turn'), [GEMINI_LITE]: () => answer('Quick') });
+  assert.equal((await ask()).route.name, 'Gemini Lite');
+  assert.equal(rest('Gemini'), 30, 'once may be chance');
+  now.add(31_000);
+  assert.equal((await ask()).route.name, 'Gemini Lite');
+  assert.equal(rest('Gemini'), 300, 'slow again');
+  assert.equal(rest('Gemini Reserve'), 30, 'it was not asked, and was never slow');
+  now.add(31_000);
+  assert.equal((await ask()).route.name, 'Gemini Reserve');
+
+  now.add(300_000);
+  gemini = () => answer('Back');
+  assert.equal((await ask()).route.name, 'Gemini');
+  gemini = silent;
+  await ask();
+  assert.equal(rest('Gemini'), 30, 'its answer ended the count');
+});
+
+test('all of Google slow: both Flash models rest for five minutes, then one is tried for the two; Lite never rests for long', async () => {
+  let lite = silent;
+  const { now, calls, ask, rest } = visitors({ [GEMINI]: silent, [GEMINI_RESERVE]: silent, [GEMINI_LITE]: (init) => lite(init), [GROQ]: () => answer('Backup') });
+  for (let i = 0; i < 2; i++) {
+    assert.equal((await ask()).route.name, 'Groq');
+    assert.equal(rest('Gemini Lite'), 30);
+    now.add(31_000);
+  }
+  lite = () => answer('Quick');
+  await ask(); // the Reserve's turn: with Gemini slow twice, once is enough for it
+  assert.equal(rest('Gemini Reserve'), 300);
+  now.add(31_000);
+  assert.deepEqual((await ask()).tried.map((t) => t.why), ['resting', 'resting', 'answered']);
+  now.add(300_000);
+  await ask();
+  assert.deepEqual([rest('Gemini'), rest('Gemini Reserve')], [300, 300]);
+  const both = [GEMINI, GEMINI_LITE, GROQ];
+  assert.deepEqual(calls.map((c) => c.model), [...both, ...both, GEMINI_RESERVE, GEMINI_LITE, GEMINI_LITE, GEMINI, GEMINI_LITE]);
+});
+
+test('two visitors who meet the same slow moment count once', async () => {
+  const { ask, rest } = visitors({ [GEMINI]: silent, [GEMINI_LITE]: () => answer('Quick') });
+  await Promise.all([ask(), ask()]);
+  assert.equal(rest('Gemini'), 30);
+});
+
+test('a model that is silent first and then refuses was slow too', async () => {
+  let refuse;
+  const { now, ask, rest } = visitors({
+    [GEMINI]: () => new Promise((resolve) => { refuse = () => resolve(failure(503)); }),
+    [GEMINI_LITE]: async () => { refuse(); await new Promise((r) => setTimeout(r, 5)); return answer('Quick'); },
+  }, { patienceMs: 40 });
+  assert.equal((await ask()).tried[0].why, 'HTTP 503');
+  assert.equal(rest('Gemini'), 30);
+  now.add(31_000);
+  await ask();
+  assert.equal(rest('Gemini'), 300);
+});
+
+test('when nobody answers at all, the slow ones never rest for long', async () => {
+  const { now, ask, rest } = visitors({ [GEMINI]: silent, [GEMINI_RESERVE]: silent, [GEMINI_LITE]: () => failure(503), [GROQ]: () => failure(503) }, { waitMs: 30 });
+  for (let i = 0; i < 3; i++) {
+    assert.equal((await ask()).route, null);
+    assert.deepEqual([rest('Gemini'), rest('Gemini Reserve')], [30, 30]);
+    now.add(31_000);
+  }
+});
+
 test('a network error moves on to the next service', async () => {
   const { fetch } = fakeFetch({ [GEMINI]: () => { throw new TypeError('fetch failed'); }, [GEMINI_RESERVE]: answer('Fine') });
   const result = await firstAnswer(routes(ENV), REQUEST, { fetch, cooling: new Map() });

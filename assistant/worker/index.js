@@ -25,10 +25,11 @@ const MAX_POST = 6000; // characters in one job post
 
 // Shared by every request this Worker handles (see chain.js and limits.js for why memory is enough).
 const cooling = new Map();
+const slow = new Map();
 const allow = makeLimiter();
 
 export default {
-  fetch: (request, env) => handle(request, env, { fetch: relayed(env), cooling, allow }),
+  fetch: (request, env) => handle(request, env, { fetch: relayed(env), cooling, slow, allow }),
 };
 
 // The AI services are called from the Relay below, which Cloudflare keeps in western North America.
@@ -122,8 +123,9 @@ export async function handle(request, env, deps) {
   // Geminis' day. Only with the exam key: visitors always get the whole chain.
   const only = examining ? request.headers.get('x-exam-only') : null;
   // A job post takes every service longer (Flash-Lite about 6 seconds to its first word), so there none
-  // is hurried: one is slow only when it's given up on.
-  const result = await firstAnswer(routes(env).filter((r) => !only || r.name === only), call, { log, ...(fit && { patienceMs: 8000 }), ...deps });
+  // is hurried: one is slow only when it's given up on. That says little about a short question, so it
+  // doesn't count towards a long rest.
+  const result = await firstAnswer(routes(env).filter((r) => !only || r.name === only), call, { log, ...(fit && { patienceMs: 8000 }), ...deps, slow: fit ? undefined : deps.slow });
   const tried = result.tried.map(({ name, why }) => `${name}: ${why}`);
   // What the logs keep: what was asked for, which service answered and how long it took. Never
   // the question or the job post.

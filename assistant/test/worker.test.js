@@ -269,3 +269,19 @@ test('ten a minute and fifty a day, unless told otherwise', () => {
   t += 7_000;
   assert.equal(allow('a').limit, 'day');
 });
+
+test('slow answers in the chat are counted from one visitor to the next, slow job posts are not', async () => {
+  const silent = (init) => new Promise((_, stop) => init.signal.addEventListener('abort', () => stop(new DOMException('aborted', 'AbortError'))));
+  const cooling = new Map(), slow = new Map();
+  let now = 1_000_000; // a clock moved by hand: two visits in the same millisecond would count as one
+  const visit = async (request) => {
+    now += 31_000; // the last rest is over
+    const res = await handle(request, ENV, { ...fakeFetch({ [GEMINI]: silent, [GEMINI_LITE]: () => answer('Here.') }), cooling, slow, allow: () => true, now: () => now, patienceMs: 15, waitMs: 30 });
+    await res.text();
+    return (cooling.get('Gemini') - now) / 1000; // how long Gemini rests now
+  };
+  assert.equal(await visit(fitRequest(DJANGO_POST)), 30);
+  assert.equal(await visit(fitRequest(DJANGO_POST)), 30);
+  assert.equal(await visit(ask(question('Hi'))), 30);
+  assert.equal(await visit(ask(question('Hi'))), 300);
+});

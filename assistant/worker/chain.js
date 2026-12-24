@@ -2,8 +2,9 @@
 // only slow, ask a quick one as well, and whoever speaks first answers.
 //
 // A service that fails is rested for a while (a "cool-down"), so the next visitors go straight to
-// the one that works instead of waiting on the broken one first. The cool-downs live in the
-// Worker's memory: a fresh Worker starts with none, which only costs one extra try.
+// the one that works instead of waiting on the broken one first. The cool-downs, and how often a
+// Flash was slow in a row, live in the Worker's memory: a fresh Worker starts with none, which only
+// costs one extra try.
 
 import { textDeltas } from './sse.js';
 
@@ -112,7 +113,9 @@ export function coolDown(status, retryAfter, said = '') {
 // (tools/agent-video.json) and the reserve up to 6.6, and a quick one still needs about two itself: the
 // strongest model answers as before, and in a slow hour at Google a visitor waits about 6 seconds, not
 // 17 (24 Dec 2026).
-export async function firstAnswer(list, request, { fetch, cooling, now = Date.now, waitMs = 8 * SECOND, patienceMs = 5 * SECOND, log = () => {} }) {
+//
+// `slow` remembers how many times in a row each Flash was slow, from one visitor to the next.
+export async function firstAnswer(list, request, { fetch, cooling, slow = new Map(), now = Date.now, waitMs = 8 * SECOND, patienceMs = 5 * SECOND, log = () => {} }) {
   const tried = [];
   const asked = [];
   // Never shorter than a rest it already has: out for the day stays out for the day.
@@ -122,7 +125,7 @@ export async function firstAnswer(list, request, { fetch, cooling, now = Date.no
   // it takes longer than it should.
   const ask = (route) => {
     const abort = new AbortController();
-    const attempt = { route, abort, entry: { name: route.name, why: 'not needed' }, open: true, late: false, cut: false };
+    const attempt = { route, abort, entry: { name: route.name, why: 'not needed' }, at: now(), late: false, cut: false };
     // Give up on a service that hasn't started its answer in time. Once the first words arrive,
     // the rest may take as long as it needs.
     const limit = setTimeout(() => abort.abort(), waitMs);
@@ -166,12 +169,11 @@ export async function firstAnswer(list, request, { fetch, cooling, now = Date.no
         return { attempt, first: first.value, pieces };
       } catch {
         if (attempt.cut) return null; // another one answered: finish() has said what this one was
-        rest(route, 30 * SECOND);
-        attempt.late = abort.signal.aborted;
-        attempt.entry.why = attempt.late ? 'too slow' : 'failed';
+        if (abort.signal.aborted) attempt.late = true; // given up on: how long it rests is decided at the end
+        else rest(route, 30 * SECOND);
+        attempt.entry.why = abort.signal.aborted ? 'too slow' : 'failed';
         return null;
       } finally {
-        attempt.open = false;
         clearTimeout(limit);
         clearTimeout(hurry);
       }
@@ -181,17 +183,31 @@ export async function firstAnswer(list, request, { fetch, cooling, now = Date.no
     return attempt;
   };
 
-  // One has spoken. The others stop; the slow ones rest, and so do the slow ones that weren't asked,
-  // or the next visitor would wait for those instead.
+  // One has spoken. The others stop, and the slow ones rest, or the next visitor would wait for them too.
+  // Slow once may be chance: 30 seconds. A Flash that is slow again the next time it's asked rests for
+  // 5 minutes, because a visitor who reads for a minute between questions would otherwise wait for it at
+  // every one. An answer from it ends that. When Google is overloaded both Flash models can be slow
+  // (24 Dec 2026), so once one of them was slow twice, once is enough for the other. The Flash that wasn't
+  // asked rests as well, but only for 30 seconds if it was fine the last time: then it has its turn, at
+  // full power. A quick one never rests for long: when Flash-Lite is slow too, that would hand more of the
+  // answers to the backups, and they are weaker.
   const finish = ({ attempt, first, pieces }) => {
+    slow.delete(attempt.route.name);
     for (const other of asked) {
       if (other === attempt) continue;
-      if (other.open && other.late) rest(other.route, 30 * SECOND);
       if (other.entry.why === 'answered') other.entry.why = 'not needed'; // both spoke at once
       other.cut = true;
       other.abort.abort();
     }
-    if (asked.some((other) => other !== attempt && other.late)) queue.filter((route) => !route.quick).forEach((route) => rest(route, 30 * SECOND));
+    const late = asked.filter((other) => other !== attempt && other.late);
+    for (const { route, at } of late) {
+      const last = slow.get(route.name) ?? { times: 0, seen: 0 };
+      // Asked before it was last seen slow: that's the same slow moment, met by two visitors at once.
+      if (!route.quick && at > last.seen) slow.set(route.name, { times: last.times + 1, seen: now() });
+    }
+    const twice = [...slow.values()].some(({ times }) => times > 1);
+    const resting = late.length ? [...late.map(({ route }) => route), ...queue.filter((route) => !route.quick)] : [];
+    for (const route of resting) rest(route, twice && slow.has(route.name) ? 5 * MINUTE : 30 * SECOND);
     return { route: attempt.route, first, rest: pieces, tried, abort: attempt.abort };
   };
 
@@ -214,5 +230,8 @@ export async function firstAnswer(list, request, { fetch, cooling, now = Date.no
   }
   // Nobody left to ask. One of the slow ones may still speak.
   const spoken = await Promise.any(asked.map((a) => a.answer.then((answer) => answer ?? Promise.reject(new Error('no answer'))))).catch(() => null);
-  return spoken ? finish(spoken) : { route: null, tried };
+  if (spoken) return finish(spoken);
+  // Nobody at all. The slow ones rest only briefly: there is nobody to answer in their place.
+  for (const { route, late } of asked) if (late) rest(route, 30 * SECOND);
+  return { route: null, tried };
 }
