@@ -5,8 +5,8 @@
 // With them, a changed file has a new URL and is fetched fresh, and an unchanged one stays cached.
 //
 // - Every <link href> and <script src> to css/ or js/ in the pages gets ?v=<fingerprint>.
-// - A page with an import map (time-travel/index.html) gets the same for every module, so the
-//   scripts that load other scripts (main.js, the eras) fetch them fresh too.
+// - A page with an import map (the front page, time-travel/index.html) gets the same for every module, so
+//   the scripts that load other scripts (main.js, the eras, the agent's chat) fetch them fresh too.
 //
 // tools/build.mjs runs this at its end. Run it alone after changing only CSS or JS. `--check` changes
 // nothing and exits 1 if a stamp is out of date.

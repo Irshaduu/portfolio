@@ -177,8 +177,8 @@ and things it does on the page.
   to end their life gets the Tele-MANAS helpline (14416) from the page itself, at once; anything
   less clear goes to the AI, which can tell a joke from a cry for help and has the helpline too.
   Harmful requests get one calm no.
-- **Where the visitor is.** The AI knows which era they're viewing, which section is on screen, why
-  they came (if they told the 2026 intent picker), and the time in Kerala.
+- **Where the visitor is.** The AI knows whether they're on the front page or in which era, which
+  section is on screen, why they came (if they told the 2026 intent picker), and the time in Kerala.
 - **Languages.** A question in Malayalam letters gets a simple Malayalam answer, tech words kept in
   English. Manglish ("ningal aaranu?") and English get simple English. Models drift to Malayalam
   script for Manglish, so the server repeats which letters to use as the last line before every

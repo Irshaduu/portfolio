@@ -118,8 +118,9 @@ export function letters(question) {
 }
 
 // Where the visitor is, in a line or two. Only checked values get here (index.js).
-function situation({ era, section, intent } = {}, now, question) {
+function situation({ page, era, section, intent } = {}, now, question) {
   const lines = [`Time in Kerala now: ${keralaTime(now)}.`];
+  if (page === 'front') lines.push('The visitor is on the main page. There is no time machine at the bottom of it: the "Time travel" button at its top leads there, and so does asking you ("take me to 1997").');
   if (era) lines.push(`The visitor is viewing the site's ${era} era (the time machine restyles the page as the web of that year). Mention it only if it fits, lightly.`);
   if (section) lines.push(`On their screen now: ${section}.`);
   if (intent) lines.push(`They told the site they came ${INTENTS[intent]}.`);

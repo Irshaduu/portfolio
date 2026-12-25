@@ -18,7 +18,7 @@
 //                                                         is resting: how long until they can ask
 //   left                                                  questions left today, when 5 or fewer
 //
-// Options: context { era, section, intent } tells the AI where the visitor is; tapped: true for a
+// Options: context { page, era, section, intent } tells the AI where the visitor is; tapped: true for a
 // suggestion button's question; deep: true for "tell me more", which always asks the AI.
 
 import { DONT_KNOW, DONT_KNOW_NEXT, LIMIT, START, match, nextFor, travel } from './answers.js';

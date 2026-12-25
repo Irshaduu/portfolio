@@ -6,6 +6,7 @@ import { test } from 'node:test';
 
 import { match } from '../../js/assistant/answers.js';
 import { FIT_NEXT, MAX_POST, SECTIONS, fitText, isJobPost, parseFit, wordCheck } from '../../js/assistant/fit.js';
+import { FRONT, TIME_TRAVEL } from '../../js/assistant/places.js';
 import { SECTIONS as WORKER_SECTIONS } from '../worker/prompt.js';
 import { DJANGO_POST } from './helpers.js';
 
@@ -105,6 +106,7 @@ test('the word check doesn\'t mistake one word for another', () => {
 
 test('the page and the AI know the same sections, and the same longest post', () => {
   assert.deepEqual(SECTIONS, WORKER_SECTIONS);
+  for (const id of SECTIONS) assert.ok(TIME_TRAVEL[id] && FRONT[id], `${id} has its place on both pages`);
   assert.equal(MAX_POST, 6000);
 });
 

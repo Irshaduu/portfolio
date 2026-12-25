@@ -58,9 +58,12 @@ if (table) {
 const odo = document.querySelector('.odo'), wheels = all('.odo__wheels b');
 const year = (y) => [...String(y)].forEach((d, i) => wheels[i].style.setProperty('--n', d));
 let going = false;
+const leave = (y, href) => { if (going) return; going = true; year(y); document.body.classList.add('is-leaving'); setTimeout(() => { location.href = href; }, 1150); };
 odo.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') year(1997); });
 odo.addEventListener('pointerleave', () => { if (!going) year(2026); });
-odo.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || calm) return; e.preventDefault(); if (going) return; going = true; year(1997); document.body.classList.add('is-leaving'); setTimeout(() => { location.href = odo.href; }, 1150); });
+odo.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || calm) return; e.preventDefault(); leave(1997, odo.href); });
+// "Take me to 2001", said to the agent (js/agent-front.js), leaves the same way. The chat goes along.
+document.addEventListener('timetravel', ({ detail: y }) => { const href = `${odo.pathname}?y=${y}#agent`; if (calm) location.href = href; else leave(y, href); });
 addEventListener('pageshow', () => { going = false; year(2026); document.body.classList.remove('is-leaving'); });
 
 // ---------- Where you are, and what time it is in Kerala ----------

@@ -6,24 +6,18 @@
 // scrolls there and lights it up, and "take me to 1997" travels. A pasted job post gets the
 // job-fit check instead (js/assistant/fit.js), shown as a card: what matches, each with its proof
 // on the page, what the site doesn't show, and a question worth asking Irshad.
-// It's loaded the first time someone opens the agent (js/main.js), never before, and dressed by
-// css/agent.css and each era it visits.
+// It's loaded the first time someone opens the agent, never before. It lives on two pages, and each
+// tells it what is different there (mount): the time travel page (js/main.js), where css/agent.css and
+// each era dress it, and the front page (js/agent-front.js), where css/agent-front.css does.
 
 import { ask, checkFit, plain } from './assistant/client.js';
 import { START } from './assistant/answers.js';
 import { MAX_POST, isJobPost, parseFit } from './assistant/fit.js';
-import { blip } from './sound.js';
+import { TIME_TRAVEL } from './assistant/places.js';
 
 const KEY = 'tt-agent'; // the conversation, kept for this visit (sessionStorage)
 const WAIT_KEY = 'tt-agent-wait'; // a rest being counted down, and questions left today (sessionStorage)
 const KEEP = 30; // messages kept
-
-// Where an answer can point, and what to call it in "See …".
-const PLACES = {
-  '#top': 'the top', '#work': 'Work', '#workshopos': 'WorkshopOS', '#word-hunt': 'Word Hunt',
-  '#physiocoach': 'PhysioCoach', '#catering': 'the catering system', '#stack': 'the Stack',
-  '#story': 'the Story', '#contact': 'Contact', '#irshads-agent': 'how I was built', '../resume/': 'the resume', '../work/workshopos/v1/#map': 'the system map',
-};
 
 // The first questions offered, by why the visitor came (the 2026 intent picker).
 const STARTERS = {
@@ -91,7 +85,16 @@ const el = (tag, className, text) => {
   return node;
 };
 
+// What the page tells it (ctx):
+//   root, reducedMotion   the <html> element, and whether to hold still
+//   goTo(year)            travels to an era
+//   blip(freq, length)    a short beep, on a page with a sound switch
+//   page                  'front' on the front page, for the AI
+//   places                where answers point (js/assistant/places.js)
+//   card, title           what is lit when an answer points to it: a project's card, a section's title
+//   show(id)              true for a part the page brings into view in its own way
 export function mount(ctx) {
+  const { places = TIME_TRAVEL, card = '.project', title: heading = '.section__title', blip = () => {}, show = () => false } = ctx;
   const panel = document.getElementById('agent');
   const launchers = () => document.querySelectorAll('.agent-launch');
   const log = panel.querySelector('.agent__log');
@@ -148,11 +151,12 @@ export function mount(ctx) {
   // The answer's words, without the "(#section)" the AI adds for the page.
   const words = (raw) => plain(raw).replace(CITE, '').trim();
 
-  // A link to a part of the page; on a wide screen it scrolls there and lights it up.
-  function placeLink(className, link, text) {
-    const a = el('a', className, text);
-    a.href = link;
-    if (link.startsWith('#')) a.dataset.agentPoint = link;
+  // "See Word Hunt": a link to a part of the site. One on this page is scrolled to and lit up on a wide screen.
+  function placeLink(className, link) {
+    const [name, address] = places[link];
+    const a = el('a', className, `See ${name}`);
+    a.href = address;
+    if (address.startsWith('#')) a.dataset.agentPoint = link;
     return a;
   }
 
@@ -169,7 +173,7 @@ export function mount(ctx) {
         const row = el('li', 'fit__row');
         row.append(el('span', 'fit__need', m.need));
         if (m.proof) row.append(el('span', 'fit__proof', m.proof));
-        if (m.link && PLACES[m.link]) row.append(placeLink('fit__link', m.link, `See ${PLACES[m.link]}`));
+        if (places[m.link]) row.append(placeLink('fit__link', m.link));
         list.append(row);
       }
       card.append(el('p', 'fit__head', 'Shown on this site'), list);
@@ -205,9 +209,9 @@ export function mount(ctx) {
     } else {
       li.querySelector('.agent__text').textContent = words(text);
     }
-    if (link && PLACES[link] && !seen) {
+    if (places[link] && !seen) {
       const see = el('p', 'agent__see');
-      see.append(placeLink(null, link, `See ${PLACES[link]}`));
+      see.append(placeLink(null, link));
       li.append(see);
     }
     const line = showTrace ? trace : label;
@@ -263,12 +267,11 @@ export function mount(ctx) {
   // The part of the page in the middle of the screen: a project card, else a section.
   function onScreen() {
     const middle = innerHeight / 2;
-    const ids = ['#workshopos', '#word-hunt', '#physiocoach', '#catering', '#top', '#work', '#stack', '#story', '#contact'];
-    for (const id of ids) {
-      const r = document.querySelector(id)?.getBoundingClientRect();
-      if (r && r.top <= middle && r.bottom >= middle) return id;
-    }
-    return undefined;
+    return Object.keys(places).find((id) => {
+      const [, address] = places[id];
+      const r = address.startsWith('#') && document.querySelector(address)?.getBoundingClientRect();
+      return r && r.top <= middle && r.bottom >= middle;
+    });
   }
 
   // For Irshad (?trace): where the answer came from, how long it took, and what was busy.
@@ -351,7 +354,7 @@ export function mount(ctx) {
     try {
       const result = post
         ? await checkFit(question, { on })
-        : await ask(question, history, { deep, tapped, on, context: { era: ctx.root.dataset.era, section: onScreen(), intent: ctx.root.dataset.intent } });
+        : await ask(question, history, { deep, tapped, on, context: { page: ctx.page, era: ctx.root.dataset.era, section: onScreen(), intent: ctx.root.dataset.intent } });
       const more = result.by === 'ready' && result.next?.length && !result.travel && !result.fit && !deep ? question : null;
       const answer = { role: 'assistant', id: result.id, text: result.text, by: result.by, link: result.link, next: result.next, more, fit: result.fit, trace: traceOf(result, tried, performance.now() - started, rested), label: labelOf(result, rested) };
       const before = messages.findLast((m) => m.role === 'assistant')?.link;
@@ -393,18 +396,20 @@ export function mount(ctx) {
 
   // Scroll a part of the page into view and light it up for a moment.
   function point(id) {
-    const target = document.querySelector(id);
+    const address = places[id]?.[1];
+    if (!address?.startsWith('#') || show(id)) return;
+    const target = document.querySelector(address);
     if (!target) return;
     const r = target.getBoundingClientRect();
     const visible = r.top >= 0 && r.top < innerHeight * 0.6;
-    if (!visible) target.scrollIntoView({ behavior: ctx.reducedMotion ? 'auto' : 'smooth', block: target.matches('.project') ? 'center' : 'start' });
+    if (!visible) target.scrollIntoView({ behavior: ctx.reducedMotion ? 'auto' : 'smooth', block: target.matches(card) ? 'center' : 'start' });
     setTimeout(() => spot(target), visible || ctx.reducedMotion ? 0 : 650);
   }
 
   // A ring of light laid over the target, removed when it fades. It never touches the target's own
   // styles, which its era owns.
   function spot(target) {
-    const box = target.matches('.project, .section__title') ? target : target.querySelector('.section__title') ?? target;
+    const box = target.matches(`${card}, ${heading}`) ? target : target.querySelector(heading) ?? target;
     const r = box.getBoundingClientRect();
     const ring = el('div', 'agent-spot');
     const pad = 8;
@@ -497,10 +502,18 @@ export function mount(ctx) {
   }
   drawStatus();
 
+  // The other page the agent lives on keeps the same conversation. A visitor who travelled, talked there
+  // and came back with the browser's Back finds this page as they left it, so it reads the newest again.
+  function catchUp() {
+    const kept = read();
+    if (kept.length && !busy) messages = kept;
+  }
+
   let returnTo = null;
   function open() {
     if (!panel.hidden) return touch.matches ? undefined : input.focus({ preventScroll: true });
     returnTo = document.activeElement;
+    catchUp();
     render();
     panel.hidden = false;
     grow();
@@ -566,7 +579,9 @@ export function mount(ctx) {
 
   // After a trip in time: greet the way the new era does (not while an answer is still arriving).
   const refresh = () => {
-    if (!panel.hidden && !busy) render();
+    if (panel.hidden || busy) return;
+    catchUp();
+    render();
   };
 
   return { open, close, refresh, isOpen: () => !panel.hidden };

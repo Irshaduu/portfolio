@@ -74,6 +74,22 @@ moves through nine steps: the first words, all layers open, one layer at a time,
 The page never waits for the site's font (Archivo, from Google). Until it arrives, a font the visitor already
 has stands in at the same width (`Near` in `css/site.css`), so the words don't move when it comes.
 
+## Irshad's Agent
+
+The chat of the time travel pages is on the front page too. Its button wears the face of **Robo**, the
+practice player in Word Hunt: the same drawing (in `index.html`) and the same sums for his eyes
+(`js/agent-front.js`) as in the game's `letters.js`. If he changes there, change him here.
+
+- The chat is one file for both pages, `js/agent.js`, loaded the first time someone asks for it. Each page
+  tells it what is different there: where an answer's links lead (`js/assistant/places.js`), and how
+  "take me to 1997" travels. From here the wheels of the Time travel button roll, and the chat goes along.
+- On a laptop the button stands at the end of the row that names the layers, and past the drawing it
+  keeps only the face. On a phone Robo stands at the right end of the bar. He never covers the page's words.
+- While the AI thinks he looks up, from side to side. While it rests he sleeps.
+- No sound here: this page has no sound switch.
+
+How it talks, its server and its tests are in [assistant/README.md](assistant/README.md).
+
 ## Links that must keep working
 
 | Link | Leads to |
@@ -81,6 +97,7 @@ has stands in at the same width (`Near` in `css/site.css`), so the words don't m
 | `?y=1997` on the front page, and `?trace` | the time travel site |
 | `#workshopos`, `#word-hunt`, `#physiocoach`, `#catering`, `#irshads-agent`, `#contact` | the same project or part on the new front page |
 | `#stack`, `#story`, `#work` | Skills, About, Work (`js/site.js`) |
+| `#agent`, on the front page or on `time-travel/` | that page, with the agent's chat open |
 | `work/workshopos/#map` | version 1's system map |
 | `assets/Mohammed_Irshad_C_Resume.pdf` | the resume |
 
@@ -111,9 +128,13 @@ work/<name>/index.html  a project's page, written by tools/build.mjs (catering's
 resume/index.html       the resume
 time-travel/            the site that was here before
 css/site.css            the look of the front page and the project pages
+css/agent-front.css     the agent's button and chat on the front page
 css/doc.css             the look of the resume and the write-ups: a sheet of A4
 js/exploded.js          the drawing on the front page
 js/site.js              the stacks, the photos, the skills table, the time travel button
+js/agent-front.js       Robo's face on the agent's button, and what the chat has to know about the front page
+js/agent.js             the agent's chat, for the front page and the time travel pages
+js/assistant/           its ready answers, how it asks the AI, and where its links lead on each page
 js/try/                 the part of each project's page you can use
 assistant/              Irshad's Agent's server, with its tests and its own README
 assets/work/            the projects' screens (made-up data, never a customer's)

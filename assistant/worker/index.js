@@ -5,7 +5,7 @@
 // When no service will answer it says so, and the page shows a ready-made answer instead.
 //
 //   GET  /      a health check: open it in a browser to see which services have their keys
-//   POST /chat  { messages: [{ role: 'user' | 'assistant', content }], context?: { era, section, intent } }
+//   POST /chat  { messages: [{ role: 'user' | 'assistant', content }], context?: { page, era, section, intent } }
 //               -> server-sent events: meta { by, tried, left? }, then text { t } pieces, then done {}
 //               (or error { partial }). left: questions left today, only when 5 or fewer.
 //   POST /fit   { post }: a job post, checked against his work (prompt.js), as the same events
@@ -209,6 +209,7 @@ export function readPost(body) {
 // become an instruction to the AI.
 export function readContext(context) {
   const out = {};
+  if (context?.page === 'front') out.page = 'front'; // the front page: it has no era, and no time machine
   if (ERAS.includes(String(context?.era))) out.era = String(context.era);
   if (SECTIONS.includes(context?.section)) out.section = context.section;
   if (Object.hasOwn(INTENTS, context?.intent ?? '')) out.intent = context.intent;

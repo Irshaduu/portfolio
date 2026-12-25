@@ -15,7 +15,8 @@ node tools/serve.mjs
 ```
 
 Then open http://localhost:4173/time-travel/. Share an era with a link: `?y=1997`. With `#agent` at the
-end of the address, Irshad's Agent opens at once (the main site's "Talk to it" does that).
+end of the address, Irshad's Agent opens at once ("Talk to it" on its own page does that, and so does
+"take me to 1997", said to it on the front page).
 
 ---
 
@@ -386,7 +387,8 @@ offers what to ask next. The AI is asked through a Cloudflare Worker (`assistant
 keys, so the page never sees them. `assistant/README.md` has how it talks, the setup step by step,
 and how it's built; `tools/assistant.html` is its test bench.
 
-**On the page** (`js/agent.js`, loaded by `js/main.js`): the agent itself says "Ask me" from a
+**On the page** (`js/agent.js`, loaded by `js/main.js`; the front page has the same chat, with Robo's
+face: see the main README): the agent itself says "Ask me" from a
 button floating just above the time machine, and the 2026 intent hint ends with "Or ask my
 agent". Neither opens it by itself. The button and the chat's header wear the agent's face (`.agent-face`), a different one in every era (below). Where
 it has eyes, it blinks and looks around now and then, looks up and wanders while the AI thinks,
@@ -452,7 +454,7 @@ js/eras/2030/         the WebGL scene (scene.js), the shapes built from project 
                       the Stack constellation (constellation.js), the sky clock (sky.js), the
                       2030 score (audio.js), and the moment each project symbol moves (marks.js)
 js/agent.js           Irshad's Agent on the page: the chat panel, and what its answers do to the page
-js/assistant/         the assistant's page side: ready-made answers (answers.js), asking (client.js), the job-fit check (fit.js)
+js/assistant/         the assistant's page side: ready-made answers (answers.js), asking (client.js), the job-fit check (fit.js), where links lead (places.js)
 tools/assistant.html  the assistant's test bench: ask, and see where each answer came from
 tools/share-card.html the link preview picture (assets/share.png); how to rebuild it is inside
 tools/duo.html        the full-size laptop-and-phone pictures the live-app cards link to

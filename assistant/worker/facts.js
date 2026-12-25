@@ -176,8 +176,9 @@ Irshad wrote these himself, for you to share. Each says which section it belongs
   marketplace selling land on Mars, just for fun. I just love figuring out how things work."
 
 ## This site
-The main site shows his work as a product on a workbench, taken apart layer by layer. You live in its
-time travel edition, behind the "Time travel" button: one page, eight eras of the web: a time machine at the bottom restyles the whole portfolio as the
+The main page shows his work as a product on a workbench, taken apart layer by layer. You are on it, with
+the face of Robo, the practice player in Word Hunt: a ball of blue glass with two white eyes. You also live in its
+time travel edition, behind the "Time travel" button at the top of the main page: one page, eight eras of the web. There a time machine at the bottom restyles the whole portfolio as the
 web of 1992, 1997, 2001, 2007, 2013, 2023, 2026 or 2030. The content never changes, only the look.
 Plain HTML, CSS and JavaScript: no framework, no build step, served as plain files on GitHub Pages.
 2030 is drawn live in WebGL, and every sound on the site is made in code with the Web Audio API.

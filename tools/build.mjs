@@ -273,7 +273,7 @@ const write = (file, html) => {
 
 projects.forEach((p, i) => { if (!p.document) write(`work/${p.id}/index.html`, page(p, i)); });
 
-const BUILT = { head: head({ title: 'Mohammed Irshad C, Python and Django developer in Kerala', about: `I ran a business. Now I build the software businesses run on. WorkshopOS, Word Hunt and more, with ${N.all.tests}+ automated tests. Open to full-time roles and freelance projects.`, url: '', up: '' }), top: top(''), bench, photos, tools, contact: contact(''), foot: foot('') };
+const BUILT = { head: head({ title: 'Mohammed Irshad C, Python and Django developer in Kerala', about: `I ran a business. Now I build the software businesses run on. WorkshopOS, Word Hunt and more, with ${N.all.tests}+ automated tests. Open to full-time roles and freelance projects.`, url: '', up: '', extra: '\n<link rel="stylesheet" href="css/agent-front.css">' }), top: top(''), bench, photos, tools, contact: contact(''), foot: foot('') };
 let front = readFileSync(join(root, 'index.html'), 'utf8');
 for (const [name, html] of Object.entries(BUILT)) {
   const spot = new RegExp(`(<!-- built: ${name} -->)[\\s\\S]*?(<!-- /built -->)`);

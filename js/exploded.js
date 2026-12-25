@@ -100,7 +100,8 @@ addEventListener('resize', refit);
 document.fonts?.addEventListener('loadingdone', () => { lastW = 0; refit(); });
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !calm) pin.addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; wake(); });
 rail.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) goTo(+b.dataset.i + 2); });
-for (const a of all('a[href="#workshopos"]')) a.addEventListener('click', (e) => { e.preventDefault(); goTo(1); });
+// On the whole page, because the agent's answers hold such links too
+document.addEventListener('click', (e) => { if (e.target.closest('a[href="#workshopos"]')) { e.preventDefault(); goTo(1); } });
 // The words of every step are there for a screen reader. A link that gets the keyboard brings its step along.
 texts.forEach((t, i) => t.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible') && step !== i) goTo(i, 'instant'); }));
 measure(); read(); draw();

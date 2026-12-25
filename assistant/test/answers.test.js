@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { ANSWERS, DONT_KNOW, DONT_KNOW_NEXT, START, URGENT, match, nextFor, travel } from '../../js/assistant/answers.js';
+import { FRONT, TIME_TRAVEL } from '../../js/assistant/places.js';
 
 const SURE = {
   'Who is he?': 'about',
@@ -135,14 +136,17 @@ test('every answer can be found, links to a real place, and names no price', () 
   assert.equal(new Set(all.map((a) => a.id)).size, all.length, 'ids are unique');
   for (const a of all) {
     assert.ok(a.phrases?.length || a.words?.length, `${a.id} has words to find it by`);
-    if (a.link !== null) {
-      // The agent lives on time-travel/index.html: a link is a part of that page, or another page of the site.
-      const [path, hash] = a.link.split('#');
-      const page = new URL(`../../time-travel/${path}index.html`, import.meta.url);
-      assert.ok(existsSync(page), `${a.id}: no page at ${a.link}`);
-      if (hash && hash !== 'top') assert.match(readFileSync(page, 'utf8'), new RegExp(`id="${hash}"`), `${a.id}: no part #${hash}`);
-    }
+    if (a.link !== null) assert.ok(TIME_TRAVEL[a.link] && FRONT[a.link], `${a.id}: ${a.link} is not in places.js`);
     assert.doesNotMatch(a.text, /₹|\$\d{2,}|rs\.? ?\d|per hour|lakh/i, `${a.id} names no price`);
+  }
+  // The agent lives on two pages. On each, a place is a part of that page, or another page of the site.
+  for (const [home, places] of [['time-travel/', TIME_TRAVEL], ['', FRONT]]) {
+    for (const [name, address] of Object.values(places)) {
+      const [path, hash] = address.split('#');
+      const page = new URL(`../../${home}${path}index.html`, import.meta.url);
+      assert.ok(name && existsSync(page), `${home || 'the front page'}: no page at ${address}`);
+      if (hash) assert.match(readFileSync(page, 'utf8'), new RegExp(`id="${hash}"`), `${home || 'the front page'}: no part #${hash}`);
+    }
   }
   assert.match(DONT_KNOW, /WhatsApp or email/);
 });

@@ -2,7 +2,7 @@ import { ERAS, MIN_YEAR, MAX_YEAR, DEFAULT_YEAR, eraForYear, eraIndex } from './
 import { applyYear } from './time.js';
 import { travel, warp } from './transition.js';
 import { mountTimeMachine } from './timemachine.js';
-import { travel as travelSound, land, tick } from './sound.js';
+import { travel as travelSound, land, tick, blip } from './sound.js';
 import { load } from './load.js';
 import './clips.js';
 
@@ -42,6 +42,7 @@ const ctx = {
   },
   goTo: (year) => setYear(year),
   step: (dir) => stepEra(dir),
+  blip, // Irshad's Agent beeps when a question leaves and an answer lands
 };
 
 async function syncModule() {
@@ -81,7 +82,8 @@ document.addEventListener('click', async (event) => {
     console.error('The agent failed to load', err);
   }
 });
-// The main site's "Talk to it" leads here with #agent, and opens the chat at once.
+// "Talk to it" on the agent's own page leads here with #agent, and so does "take me to 1997" said to the
+// agent on the front page: the chat opens at once.
 if (location.hash === '#agent') document.querySelector('.agent-launch')?.click();
 const agentFollows = (era) => {
   agent?.then((a) => (era.agent ? a.refresh() : a.close()), () => {});
