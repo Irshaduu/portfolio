@@ -64,8 +64,14 @@ moves through nine steps: the first words, all layers open, one layer at a time,
 
 - On a phone the layers are phone screens, and on a laptop they are laptop screens. Everything is placed by
   `measure()`, from the size of the screen and of the words, so nothing covers the words.
-- Layers never cut through each other. One that has been read lifts away. At the end the last one lies down
-  first, and the others drop onto it.
+- After the open view the six layers are a deck of cards, all of one size, and the one in front is seen whole. The card
+  you have read goes in under the others: round the left side on a phone, down on a laptop. After the sixth card
+  the first one is on top again.
+- Two cards never touch. `reach()` works out for each screen how far a card must go before it changes from the top of the
+  deck to the bottom. The times under "One change of cards" belong together: after changing one, look at a whole change
+  frame by frame.
+- On a touch screen one swipe is one card. The browser does that itself, at the `.stop`s (`css/site.css`). With a wheel or a
+  touchpad the deck finishes a change by itself. The script never moves the page, only the drawing.
 - One layer is a canvas with one dot for each test. The number comes from the page.
 - Light on phones: only `transform` and `opacity` change while you scroll, and pictures are unpacked before
   they are needed.
