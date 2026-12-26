@@ -52,8 +52,8 @@ copy.addEventListener('click', async () => {
 links();
 if (!calm) {
   last.classList.add('is-waiting');
-  const arrives = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return; arrives.disconnect(); last.classList.replace('is-waiting', 'is-here');
+  const arrives = new IntersectionObserver((news) => { // all of it: "not in sight" and "in sight" can come together, when a link leads straight here
+    if (!news.some((e) => e.isIntersecting)) return; arrives.disconnect(); last.classList.replace('is-waiting', 'is-here');
     if (document.activeElement === note || !untouched()) return;
     note.value = ''; setTimeout(() => { if (!note.value && document.activeElement !== note) write(who().dataset.words); else links(); }, 950);
   }, { rootMargin: '0px 0px -50%' });

@@ -59,8 +59,8 @@ again(); addEventListener('resize', again); document.fonts?.addEventListener('lo
 if (calm) show(FIRST);
 else {
   stand.classList.add('is-waiting');
-  const arrives = new IntersectionObserver(([e]) => { // when its top has come up to the middle of the screen, however small that is
-    if (!e.isIntersecting) return; arrives.disconnect();
+  const arrives = new IntersectionObserver((news) => { // when its top has come up to the middle of the screen, however small that is
+    if (!news.some((e) => e.isIntersecting)) return; arrives.disconnect(); // all of the news: "not in sight" and "in sight" can come together, when a link leads straight here
     stand.classList.replace('is-waiting', 'is-rising'); setTimeout(() => { if (!open) show(FIRST, swiped.matches ? 0 : towers.length - 1); }, 1150);
   }, { rootMargin: '0px 0px -50%' });
   arrives.observe(stand);
