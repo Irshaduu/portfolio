@@ -68,7 +68,7 @@ White, ink and one amber, and each product's own colour from edge to edge.
 
 **The first screen** is a bench with the products on it. WorkshopOS is the deck itself, closed and upright, and Robo stands
 for the agent. As you scroll, the others leave, the bench rises until it fills the screen, and the deck lies down and opens.
-On a phone the products stand as a group, with room for five.
+On a phone only the first three stand there, as a group, so the first view stays calm. The others have their parts further down.
 
 **The drawing** is `js/exploded.js`. The section is tall and its content stays on the screen, so scrolling moves through nine
 steps: the first screen, all layers open, one layer at a time, and back in one piece.
@@ -110,7 +110,13 @@ steps: the first screen, all layers open, one layer at a time, and back in one p
   normal page, and each year on the dial is a link.
 
 The page never waits for the site's font (Archivo, from Google). Until it arrives, a font the visitor already
-has stands in at the same width (`Near` in `css/shared.css`), so the words don't move when it comes.
+has stands in at the same width (`Near` in `css/shared.css`, and `Near-head` in `css/front.css` for the headlines on a
+phone), so the words don't move when it comes.
+
+**The type on a phone** is one small set, so that nothing shouts: headlines 38 pixels, intro 20, text 17, small 15, and three
+weights. Strong is for a headline, a button, a name and what is chosen, quiet for a link, a choice and a label. It stands at
+the top of the phone rules in `css/front.css`, and the two bars, the same on every page, are in `css/shared.css`. Something
+new takes one of these sizes and weights, not one of its own.
 
 ## Irshad's Agent
 

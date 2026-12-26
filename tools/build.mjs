@@ -150,14 +150,14 @@ const LINK = (up, where, base) => ([t, u], i) => `<a class="${i ? 'link' : 'btn'
 // ---- the front page's parts -----------------------------------------------------------------
 
 // The first screen: every project stands on the bench. The first one is the deck itself (js/exploded.js). The agent
-// comes last, because from there he jumps to his corner; on a phone the picture of his chat stands for him.
+// comes last, because from there he jumps to his corner. On a phone only the first three stand there (js/exploded.js).
 const AGENT = 'irshads-agent', small = 'assets/work/small';
 const bench = `
 ${[...projects.filter((p) => p.id !== AGENT), ...projects.filter((p) => p.id === AGENT)].map((p, i) => {
   const where = `content/work/${p.id}.mjs`, him = p.id === AGENT;
   if (!p.bench) problems.push(`${where} needs \`bench\`: a few words for its place on the first screen`);
-  if (i && !existsSync(join(root, small, `${p.id}.webp`))) { problems.push(`no small picture ${small}/${p.id}.webp. Run: node tools/pictures.mjs`); return ''; }
-  return `<a class="thing${i ? '' : ' thing--deck'}${p.paper ? ' thing--paper' : ''}${him ? ' thing--robo' : ''}" href="#${p.id}" data-tall="${i === 0 ? 1 : him ? .5 : p.paper ? .74 : .94}"><span class="thing__plate">${i ? img(p.id, '', { where, folder: small, first: !him, atOnce: true }) : ''}</span>${him ? '<span class="thing__ball" aria-hidden="true"></span>' : ''}<span class="thing__name"><b>${plain(p.short ?? p.name, where)}</b> <span>${plain(p.bench ?? '', where)}</span></span></a>`;
+  if (i && !him && !existsSync(join(root, small, `${p.id}.webp`))) { problems.push(`no small picture ${small}/${p.id}.webp. Run: node tools/pictures.mjs`); return ''; }
+  return `<a class="thing${i ? '' : ' thing--deck'}${p.paper ? ' thing--paper' : ''}${him ? ' thing--robo' : ''}" href="#${p.id}" data-tall="${i === 0 ? 1 : him ? .5 : p.paper ? .74 : .94}">${him ? '<span class="thing__ball" aria-hidden="true"></span>' : `<span class="thing__plate">${i ? img(p.id, '', { where, folder: small, first: true, atOnce: true }) : ''}</span>`}<span class="thing__name"><b>${plain(p.short ?? p.name, where)}</b> <span>${plain(p.bench ?? '', where)}</span></span></a>`;
 }).join('\n')}`;
 
 // A plain part for a project that has none in index.html yet: its words, and its screens on a light ground of its colour

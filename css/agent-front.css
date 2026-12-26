@@ -123,7 +123,7 @@
   .agent-launch, .agent-launch:is(:hover, :active) { right: 0; bottom: env(safe-area-inset-bottom, 0px); flex-direction: column; justify-content: flex-end; width: var(--ask); height: 56px; padding: 0 0 6px; background: none; box-shadow: none; }
   .agent-launch[aria-expanded="true"] { z-index: 13; visibility: visible; } /* here it closes the chat, too, and stands out of its shadow */
   .agent-launch .agent-face { width: 42px; }
-  .agent-launch__label, .agent-launch.is-face:not(:hover, :focus-visible) .agent-launch__label { max-width: none; padding: 1px 0 0; font-size: 14px; line-height: 17px; opacity: 1; }
+  .agent-launch__label, .agent-launch.is-face:not(:hover, :focus-visible) .agent-launch__label { max-width: none; padding: 1px 0 0; font-size: 15px; font-weight: var(--quiet); line-height: 17px; opacity: 1; }
   .agent { right: 10px; bottom: calc(var(--tabs) + 24px); width: min(440px, 100vw - 20px); max-height: min(660px, var(--high) - var(--tabs)); padding: 12px 14px 10px; box-shadow: var(--edges), 0 0 0 1px rgb(22 24 32 / .07), 0 16px 22px -14px rgb(22 24 32 / .4); }
   /* one row of suggestions that slides sideways, so they don't push the answer away */
   .agent__next { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -8px; padding-right: 8px; }

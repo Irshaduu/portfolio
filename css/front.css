@@ -1,6 +1,10 @@
 /* The front page. White, ink and one strong amber, and each product brings its own colour, edge to edge. Every part is
    a plate that slides over the one before it. (What all pages share is in shared.css, the agent in agent-front.css.) */
 
+/* On a phone the headlines are narrower than on a laptop, and so is the font that stands in for them (see Near in shared.css) */
+@font-face { font-family: Near-head; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 98.7%; font-weight: 100 900; }
+@font-face { font-family: Near-head-2; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 104.9%; font-weight: 100 900; }
+
 :root {
   --paper: #fff; --ink: #131419; --soft: #52555e; --line: #d9dce1; --raise: #fff; --mist: #f1f2f4;
   --amber: #f5b52e; --violet: #240a50; --blue: #dbe6ff; --green: #07281f;
@@ -33,7 +37,7 @@ h3 { font-stretch: 106%; letter-spacing: -.012em; line-height: 1.2; }
 .top.is-full::before { opacity: 1; }
 .top__nav, .odo { color: var(--on-b, var(--on)); }
 .odo { border-color: currentColor; border-radius: 9px; }
-.odo:hover { background: var(--on-b, var(--on)); color: var(--field-b, var(--field)); }
+@media (min-width: 821px) { .odo:hover { background: var(--on-b, var(--on)); color: var(--field-b, var(--field)); } }
 
 /* ---------- The first screen: a bench ---------- */
 .xv { --field: var(--paper); --on: var(--ink); position: relative; height: calc(200vh + 8 * 44vh); height: calc(200svh + 8 * 44svh); }
@@ -44,6 +48,7 @@ h3 { font-stretch: 106%; letter-spacing: -.012em; line-height: 1.2; }
 .hero h1 > span { display: block; }
 .hero__row { display: flex; justify-content: space-between; align-items: center; gap: 10px 48px; margin-top: clamp(10px, 2.4vh, 30px); }
 .hero__row p:first-child { font-size: clamp(18px, 1.5vw, 26px); line-height: 1.4; max-width: 34em; }
+.hero__row p span { display: block; }
 .hero__row .do { flex: none; }
 .bench { position: absolute; inset: 0; z-index: 1; visibility: hidden; } /* js/exploded.js puts each thing in its place, and then shows them */
 .thing { position: absolute; color: inherit; text-decoration: none; will-change: transform; }
@@ -55,7 +60,6 @@ h3 { font-stretch: 106%; letter-spacing: -.012em; line-height: 1.2; }
 .thing--deck .thing__plate { background: none; box-shadow: none; }
 .thing--deck .thing__plate::before { height: 22%; opacity: calc(var(--said, 1) * .72); }
 .thing--paper .thing__plate { border-radius: 2px; background: #fff; }
-.thing--robo .thing__plate { display: none; }
 .thing__ball { position: absolute; inset: 0; will-change: transform; z-index: 6; }
 .thing__ball .robo { width: 100%; height: 100%; }
 .thing--robo::before { content: ""; position: absolute; left: -34%; bottom: -3%; width: 108%; height: 20%; border-radius: 50%; background: radial-gradient(closest-side, rgb(74 44 0 / .66), rgb(74 44 0 / 0)); transform: rotate(-3deg); opacity: var(--said, 1); }
@@ -136,6 +140,7 @@ h3 { font-stretch: 106%; letter-spacing: -.012em; line-height: 1.2; }
 
 /* ---------- Word Hunt ---------- */
 .wh { --field: var(--violet); --on: #fff; --edge-a: #a78bdc; --edge-b: #4a2c86; --fall: rgb(8 0 30 / .7); min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: 30px clamp(20px, 4vw, 80px); overflow: clip; padding-block: calc(var(--top) + 10px) calc(var(--round) + 34px); }
+.wh h2 { width: auto; } /* it keeps the place of the letters until they have come. Without it the page grew while a link was on its way past here */
 .wh h2 img { width: min(100%, 72vh); height: auto; margin-left: -8px; }
 .wh .intro { margin-top: clamp(18px, 3vh, 34px); max-width: 22em; }
 .wh .intro + p { margin-top: 10px; font-size: var(--read); color: #d3c3f3; }
@@ -454,29 +459,30 @@ address a { text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
   .ch.last { display: flex; flex-direction: column; padding-top: calc(var(--top) + 14px); }
   .last__main, .last__words, .last__more { display: contents; } /* the links come after the card here */
   .last h2 { font-size: clamp(44px, 14.4vw, 84px); }
-  .last__say { margin-top: 10px; font-size: 17.5px; line-height: 1.38; }
+  .last__say { margin-top: 10px; }
   .desk { order: 1; width: 100%; margin-top: 16px; }
-  .last__open { display: block; order: 2; margin-top: 22px; font-size: 17.5px; line-height: 1.38; }
+  .last__open { display: block; order: 2; margin-top: 22px; }
   .last__do { order: 2; margin-top: 12px; gap: 4px 24px; }
-  .last__foot { order: 3; margin-top: 4px; font-size: 16.5px; }
+  .last__foot { order: 3; margin-top: 4px; }
   .last__foot p:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the place and the time are on the postmark */
   .post { display: flex; flex-direction: column-reverse; min-height: 0; }
   .post__to { display: block; padding: 0 16px; }
   .post__stamps { height: 102px; margin: 0 -16px -44px 0; overflow: hidden; border-radius: 0 8px 0 0; }
   .stamp { right: 14px; top: 12px; width: 70px; }
   .postmark { right: -47px; top: 7px; width: 182px; }
-  address { font-size: 18px; }
+  address, .post__send .btn { font-size: 17px; }
+  .post__who span, #copy { font-size: 15px; }
   address > span { min-height: 42px; } address > span:first-child { border: 0; } address > span:nth-child(n + 3) { display: none; }
   .post__mail { border-top: 0; border-bottom: 1.5px solid var(--ink) !important; margin-inline: -16px; padding: 0 16px 10px; }
   .post__note { margin-block: 14px 16px; padding: 0 16px; border: 0; }
-  .post__who { flex-wrap: nowrap; gap: 6px; } .post__who label { flex: auto; } .post__who span { justify-content: center; min-height: 44px; padding: 0 6px; font-size: 16px; font-stretch: 92%; }
+  .post__who { flex-wrap: nowrap; gap: 6px; } .post__who label { flex: auto; } .post__who span { justify-content: center; min-height: 44px; padding: 0 6px; }
   #note { --line: 34px; margin-top: 8px; font-size: 19px; min-height: calc(var(--line) * 4); field-sizing: content; }
-  .post__send { flex-wrap: nowrap; gap: 8px; margin-top: 14px; } .post__send .btn { flex: 1 1 auto; min-height: 52px; padding: 0 10px; font-size: 16.5px; }
-  .post__tip { margin-top: 12px; font-size: 16.5px; } .post__fine { margin-top: 2px; font-size: 15px; }
+  .post__send { flex-wrap: nowrap; gap: 8px; margin-top: 14px; } .post__send .btn { flex: 1 1 auto; min-height: 52px; padding: 0 10px; }
+  .post__tip { margin-top: 12px; } .post__fine { margin-top: 2px; }
 }
 @media (max-width: 350px) {
   .post__who, .post__send { flex-wrap: wrap; } .post__who span { padding: 0 10px; }
-  address { font-size: 16px; } .post__stamps { margin-bottom: -38px; } #copy { min-width: 4.2em; padding: 0 6px; }
+  .post__stamps { margin-bottom: -38px; } #copy { min-width: 4.2em; padding: 0 6px; }
 }
 @media (hover: none) { .only-mouse { display: none; } }
 
@@ -535,28 +541,54 @@ address a { text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
 }
 
 /* ---------- Phones, and tablets held upright ---------- */
+/* One small set of type for the whole page, so that nothing shouts. Headlines 38 px, intro 20, text 17, small 15. Three weights:
+   580 is strong (a headline, a button, a name, what is chosen), 460 is quiet (a link, a choice, a label), 400 is text. Only
+   "Write to me." and "Hold" are larger. The headlines have nearly normal width here: wide, heavy and tight letters close up on a
+   small screen. (The two bars are in shared.css, "Ask me" is in agent-front.css.) */
 @media (max-width: 820px) {
+  :root { --text: 17px; --read: 17px; --intro: 20px; --mid: clamp(33px, 9.75vw, 56px); --big: var(--mid); }
+  body { font-size: 17px; }
+  h1, h2, .how h3, .coach__in b { font-weight: var(--strong); font-stretch: 104%; }
+  h1, h2 { font-family: Archivo, Near-head, Near-head-2, system-ui, sans-serif; letter-spacing: -.03em; word-spacing: .02em; line-height: 1.05; }
+  .last h2 { letter-spacing: -.036em; line-height: 1; }
+  .how h3 { font-size: 20px; }
+  .intro { font-weight: 400; line-height: 1.36; }
+  .wh .intro + p, .two :is(.pc__words, .cat__words) p, .coach__in span, .ag__sum, .last__say, .last__open, .post__tip { font-size: 17px; font-weight: 400; line-height: 1.45; }
+  .ag__fit, .ag__fit li b, .ag__when, .last__foot, .post__fine, .stairs span, .ask__row p { font-size: 15px; line-height: 1.42; }
+  .btn, .plate-name b, .years b, .how b, .ag__post b, .ag__fit h3, .ag__fit li b { font-weight: var(--strong); font-stretch: 100%; }
+  .btn, .plate-name b, .years b, .how b, .ag__fit h3 { font-size: 17px; }
+  .link, .how a, .ask__try button, .coach__lang button, .stairs b, .boards button b, .boards button i, .plate-name i, .says, .dial__years, .last__foot a, address, #note, #copy, .post__who span { font-weight: var(--quiet); }
+  .boards button b { font-size: 17px; }
+  .boards button i, .plate-name i, .says { font-size: 15px; }
+  .link, .how a, .last__foot a, address a { text-decoration-thickness: 1px; }
+  :is(.coach__lang [aria-pressed="true"], .boards .is-on button b, .dial__years .is-on, .post__who input:checked + span) { font-weight: var(--strong); }
+  .post[data-first="mail"] #by-whatsapp, .post[data-first="whatsapp"] #by-mail { font-weight: var(--quiet); box-shadow: inset 0 0 0 1px var(--ink); } /* the second button */
+  #copy { border-width: 1px; }
+  .ask textarea::placeholder { text-wrap: balance; } /* no word alone on the second line */
+
   .xv { height: calc(200vh + 8 * 46vh); height: calc(200svh + 8 * 46svh); }
   .xv__pin { min-height: 0; }
   .xv__pin::after, .calls { display: none; }
-  .hero { top: calc(var(--top) + 8px); }
-  .hero h1 { font-size: clamp(31px, 10.4cqi, 76px); }
+  /* The first view: one loud thing, the headline, and more room from step to step. The first sentence is grey: it is the past. */
+  .hero { top: calc(var(--top) + clamp(4px, 2.1vh, 18px)); top: calc(var(--top) + clamp(4px, 2.1svh, 18px)); padding-bottom: clamp(4px, 2.7vh, 26px); padding-bottom: clamp(4px, 2.7svh, 26px); }
+  .hero h1 { font-size: clamp(31px, 11.4cqi, 80px); }
   .hero h1 > span > span { display: block; }
-  .hero__row { display: block; margin-top: 12px; }
-  .hero__row p:first-child { font-size: clamp(17px, 4.5vw, 24px); }
-  .hero__row .do { margin-top: 12px; }
+  .hero .past { color: #7b7e88; }
+  .hero__row { display: block; margin-top: clamp(10px, 2.5vh, 20px); margin-top: clamp(10px, 2.5svh, 20px); }
+  .hero__row p:first-child { font-size: clamp(17px, 2.9vw, 23px); line-height: 1.48; color: var(--soft); }
+  .hero__row .do { margin-top: clamp(12px, 2.8vh, 22px); margin-top: clamp(12px, 2.8svh, 22px); }
+  /* You are in no part yet, so none is marked in the bar. The mark comes as soon as you scroll. */
+  :root:has(#pin[data-step="0"]) .tabs a[aria-current] { font-weight: var(--quiet); color: var(--soft); }
+  :root:has(#pin[data-step="0"]) .tabs a[aria-current]::before { opacity: 0; }
   .thing__name { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* no room for the names here, but they are read aloud */
-  .thing--robo .thing__plate { display: block; }
-  .thing--robo .thing__ball, .thing--robo::before { display: none; }
-  .thing:nth-child(2), .thing:nth-child(3) { z-index: 2; }
 
   .xv__text { inset: auto 0 var(--tabs); width: auto; display: block; }
   .xv__text article { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--g) 22px; height: var(--tall, 200px); --tall: var(--step); }
   .xv__text article:nth-child(n + 2):nth-child(-n + 7) { --tall: var(--words); }
   .xv__text article::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--fade)) 0 0; background: linear-gradient(transparent, var(--bg) var(--fade)); --fade: 56px; }
   .xv__text article:nth-child(n + 2):nth-child(-n + 7)::before { --fade: 16px; }
-  .xv__text h2 { font-size: clamp(31px, 8.8vw, 48px); }
-  .xv__text p { margin-top: 10px; font-size: clamp(17px, 4.5vw, 22px); line-height: 1.42; }
+  .xv__text h2, .two h2 { font-size: var(--mid); }
+  .xv__text p { margin-top: 10px; font-size: clamp(17px, 2.9vw, 22px); line-height: 1.45; }
   .xv__text .do { margin-top: 14px; }
   .rail { bottom: calc(var(--tabs) + 6px); gap: 6px; pointer-events: none; right: var(--ask); }
   .rail button { min-height: 4px; height: 4px; padding: 0; font-size: 0; }
@@ -587,9 +619,9 @@ address a { text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
   .film figcaption { margin-top: 18px; }
   .stand { --gap: 16px; --row: 37px; padding: 0; }
   .stand__head { padding-top: calc(var(--top) + 14px); }
-  .stand h2 { font-size: clamp(33px, 9.2vw, 60px); }
+  .stand h2 { font-size: var(--mid); }
   .stand h2 span { display: block; }
-  .stand__head p { margin-top: 10px; font-size: 17px; line-height: 1.36; }
+  .stand__head p { margin-top: 10px; font-size: 17px; line-height: 1.45; }
   .sky { --wide: min(76vw, 320px); }
   .stand.is-rising .tower:nth-child(n + 4) * { animation: none; }
   .stood--wide { --h: 1.12; border-radius: 9.5% / 4.4%; }
@@ -602,7 +634,7 @@ address a { text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
   .dial { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .dial__screen { order: -1; }
   .dial__wheels { --tall: 88px; }
-  .dial__years { font-size: 14px; font-stretch: 86%; }
+  .dial__years { font-size: 15px; }
   .round__bar { padding: 8px 16px; min-height: 60px; }
   .round__card { inset: 60px 0 0; }
 }
@@ -615,8 +647,9 @@ address a { text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
 @media (max-width: 382px) {
   .btn { padding: 0 18px; }
   .do { gap: 4px 18px; }
+  .hero__row p:first-child { font-size: 16px; font-stretch: 96%; } /* so that each sentence keeps to one line */
 }
-@media (max-width: 358px) { .odo { padding: 0 5px; } .odo__label { display: none; } } /* only the wheels, so the name has room */
+@media (max-width: 335px) { .odo__label { display: none; } } /* only the wheels, so the name has room */
 
 /* ---------- A phone on its side ---------- */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -634,6 +667,10 @@ address a { text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
   .xv__text article { position: static; height: auto; padding: 0; }
   .xv__text h2 { font-size: 30px; }
   .xv__text p { font-size: 17px; margin-top: 8px; }
+}
+@media (max-width: 820px) and (max-height: 500px) and (orientation: landscape) { /* a small one: each sentence keeps to one line, and the button to the screen */
+  .hero h1 { line-height: 1; }
+  .hero__row p:first-child { font-size: 16px; font-stretch: 96%; line-height: 1.4; }
 }
 @media print {
   .rail, .xv__stage, .xv__pin::after, .xv__text article::before, .bench, .ground, .stop, .wh__spill, .wh__phone, .ask, .ask__try, .ag__robo, .coach, .dial, .map, .says, .stood--robo { display: none !important; }

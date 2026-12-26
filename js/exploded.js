@@ -103,11 +103,11 @@ const measure = () => {
 
 // ---------- The first screen: the products on a bench ----------
 // How tall each one is beside the first comes from the page (data-tall), and its shape from its picture. On a wide screen
-// they stand in a row, and the last one is Robo himself. On a phone they stand as a group: the first in front, the others
-// behind it to both sides. There is room for five, and the last one is always among them.
+// they stand in a row, and the last one is Robo himself. On a phone only the first three stand there, as a group: the
+// first in front, and one behind it on each side. More of them would be half hidden, and only make the first view busy.
 const END = things.length - 1, shapeOf = (t) => { const p = t.querySelector('img'); return p ? p.getAttribute('width') / p.getAttribute('height') : 1; };
 const ROW = things.map((t, i) => [+t.dataset.tall, i === 0 ? 1.6 : i === END ? 1 : shapeOf(t)]);
-const GROUP = things.map((t, i) => { const at = i === END ? [.8, -.3, .175] : [[1, 0, 0], [.82, -.388, .02], [.82, .388, .02], [.62, .33, .345]][i]; return at && [at[0], i ? shapeOf(t) : 390 / 844, at[1], at[2]]; }); // the last two numbers: how far to the side, and how far back
+const GROUP = [[1, 0, 0], [.82, -.388, .02], [.82, .388, .02]].map(([tall, side, back], i) => things[i] && [tall, i ? shapeOf(things[i]) : 390 / 844, side, back]); // how tall, its shape, how far to the side, and how far back
 let away = [], roll = null; // where each one goes when the bench is cleared, and Robo's way to his button
 const benchAt = (W, H, edge, below) => {
   const end = hero.offsetTop + hero.offsetHeight, names = things.map((t) => t.querySelector('.thing__name')), box = (el, x, y, w, h) => { el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; };
