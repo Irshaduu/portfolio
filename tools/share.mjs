@@ -1,6 +1,7 @@
 // Photographs the share cards (tools/share.html) into assets/: node tools/share.mjs
-// One for the front page and one for each project that has a page. After it, run tools/build.mjs: a new
-// picture gets a new address, so WhatsApp and LinkedIn fetch it instead of showing the old one.
+// One for the front page and one for each project that has a page. To make only some of them, name them:
+// node tools/share.mjs home word-hunt. After it, run tools/build.mjs: a new picture gets a new address, so
+// WhatsApp and LinkedIn fetch it instead of showing the old one.
 // It starts its own copy of tools/serve.mjs and headless Edge or Chrome (set BROWSER to use another one).
 
 import { spawn } from 'node:child_process';
@@ -16,6 +17,9 @@ if (!browser) { console.error('No Edge or Chrome found. Set BROWSER to the path 
 const ids = [];
 for (const f of readdirSync(join(root, 'content/work')).filter((f) => f.endsWith('.mjs'))) if (!(await import(pathToFileURL(join(root, 'content/work', f)))).default.document) ids.push(f.slice(0, -4));
 
+const only = process.argv.slice(2), cards = ['home', ...ids].filter((id) => !only.length || only.includes(id));
+if (!cards.length) { console.error(`There is no card named ${only.join(', ')}. There are: home, ${ids.join(', ')}`); process.exit(1); }
+
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const server = spawn(process.execPath, [join(root, 'tools/serve.mjs'), String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((ready) => server.stdout.once('data', ready));
@@ -30,7 +34,7 @@ try {
   ws.onmessage = ({ data }) => { const m = JSON.parse(data); calls.get(m.id)?.(m.result); calls.delete(m.id); };
   const send = (method, params = {}) => new Promise((done) => { calls.set(++last, done); ws.send(JSON.stringify({ id: last, method, params })); });
   await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
-  for (const id of ['', ...ids]) {
+  for (const id of cards.map((name) => (name === 'home' ? '' : name))) {
     await send('Page.navigate', { url: `http://localhost:${port}/tools/share.html${id ? `?p=${id}` : ''}` });
     let ready = false;
     for (let i = 0; i < 80 && !ready; i++) { await sleep(120); ready = (await send('Runtime.evaluate', { expression: `location.search === '${id ? `?p=${id}` : ''}' && 'ready' in document.body.dataset`, returnByValue: true })).result?.value; }

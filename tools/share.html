@@ -6,10 +6,11 @@
 <!--
   The picture WhatsApp, LinkedIn and others show for a link to this site: 1200 x 630.
   tools/share.mjs photographs it into assets/. ?p=word-hunt draws a project's card from its own file
-  in content/work/; with no ?p it is the front page's card.
+  in content/work/; with no ?p it is the front page's card: its headline, and the products on the bench.
   (The old site keeps its own card: tools/share-card.html, assets/share.png.)
 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&display=block">
+<link rel="stylesheet" href="../css/shared.css">
 <link rel="stylesheet" href="../css/site.css">
 <style>
   body { width: 1200px; height: 630px; overflow: hidden; }
@@ -24,6 +25,17 @@
   .card h1, .card p, .card b { z-index: 1; }
   .is-project h1 { font-size: 84px; bottom: 190px; }
   .is-project p { font-size: 32px; width: 500px; color: var(--ink); height: 126px; }
+  /* the front page's: the colours are those of css/front.css */
+  .is-home { background: linear-gradient(#fff 456px, #f5b52e 456px); color: #131419; }
+  .is-home h1 { left: 60px; top: 122px; bottom: auto; width: auto; font-size: 69.4px; font-weight: 660; letter-spacing: -.04em; line-height: .98; white-space: nowrap; }
+  .is-home p { left: auto; right: 64px; top: 63px; bottom: auto; width: auto; font-size: 25px; color: #52555e; }
+  .things { position: absolute; left: 64px; right: 64px; bottom: 36px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .things img { height: 262px; width: auto; border-radius: 13px; box-shadow: 0 0 0 1px rgb(19 20 25 / .3), -1px 1px 0 #8d9098, -3px 3px 0 #5e6169, -5px 5px 0 #3b3d45, -20px 10px 22px -6px rgb(74 44 0 / .5); }
+  .things img:first-child { height: 278px; }
+  .things .is-paper { height: 206px; border-radius: 2px; }
+  .things .robo { width: 142px; height: 145px; }
+  .robo__shut { display: none; }
+  .robo__open { transform: rotate(var(--lean)) scale(var(--w), var(--h)); }
 </style>
 </head>
 <body>
@@ -36,7 +48,9 @@
     card.classList.add('is-project');
     card.innerHTML = `<b>Mohammed Irshad C</b><h1>${p.name}</h1><p>${p.line}</p>${pile(p.stack, p.colour, id === 'workshopos')}`;
   } else {
-    card.innerHTML = `<b>Mohammed Irshad C</b><h1>I ran a business. Now I build the software businesses run on.</h1><p>Python and Django developer in Kerala, India</p>${pile(['colour', 'wos-bills', 'wos-job', 'wos-board'], '#d79b1e', true)}`;
+    const front = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html'); // Robo is drawn there
+    card.classList.add('is-home');
+    card.innerHTML = `<b>Mohammed Irshad C</b><p>Python and Django developer in Kerala, India</p><h1>I ran a business. Now I build<br>the software businesses run on.</h1><div class="things"><img src="../assets/work/wos-board.webp" alt="">${['word-hunt', 'physiocoach', 'catering'].map((n) => `<img src="../assets/work/small/${n}.webp" alt=""${n === 'catering' ? ' class="is-paper"' : ''}>`).join('')}${front.querySelector('.robo').outerHTML}</div>`;
   }
   await Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]);
   document.body.dataset.ready = '';

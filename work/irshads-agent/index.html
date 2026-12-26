@@ -21,14 +21,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&amp;display=swap"></noscript>
-<link rel="stylesheet" href="../../css/site.css?v=9a83b51214">
+<link rel="stylesheet" href="../../css/shared.css?v=61b8e44de0">
+<link rel="stylesheet" href="../../css/site.css?v=677281c55c">
 </head>
 <body class="project" style="--c:#2860ea">
 <a class="skip" href="#start">Skip to the page</a>
 <header class="top">
   <a class="top__name" href="../../">Mohammed Irshad C</a>
   <nav class="top__nav" aria-label="Sections"><a href="../../#workshopos" aria-current="true">Work</a><a href="../../#skills">Skills</a><a href="../../#about">About</a><a href="../../resume/">Resume</a><a href="#contact">Contact</a></nav>
-  <a class="odo" href="../../time-travel/?y=1997" aria-label="Time travel: see this site as the web of 1997"><span class="odo__wheels" aria-hidden="true"><i><b style="--n:2"><s>0</s><s>1</s><s>2</s><s>3</s><s>4</s><s>5</s><s>6</s><s>7</s><s>8</s><s>9</s></b></i><i><b style="--n:0"><s>0</s><s>1</s><s>2</s><s>3</s><s>4</s><s>5</s><s>6</s><s>7</s><s>8</s><s>9</s></b></i><i><b style="--n:2"><s>0</s><s>1</s><s>2</s><s>3</s><s>4</s><s>5</s><s>6</s><s>7</s><s>8</s><s>9</s></b></i><i><b style="--n:6"><s>0</s><s>1</s><s>2</s><s>3</s><s>4</s><s>5</s><s>6</s><s>7</s><s>8</s><s>9</s></b></i></span><span class="odo__label">Time travel</span></a>
+  <a class="odo" href="../../time-travel/?y=1997" data-year="1997" aria-label="Time travel: see this site as the web of 1997"><span class="wheels odo__wheels" aria-hidden="true"><i><b style="--n:2"><s>0</s><s>1</s><s>2</s><s>3</s><s>4</s><s>5</s><s>6</s><s>7</s><s>8</s><s>9</s></b></i><i><b style="--n:0"><s>0</s><s>1</s><s>2</s><s>3</s><s>4</s><s>5</s><s>6</s><s>7</s><s>8</s><s>9</s></b></i><i><b style="--n:2"><s>0</s><s>1</s><s>2</s><s>3</s><s>4</s><s>5</s><s>6</s><s>7</s><s>8</s><s>9</s></b></i><i><b style="--n:6"><s>0</s><s>1</s><s>2</s><s>3</s><s>4</s><s>5</s><s>6</s><s>7</s><s>8</s><s>9</s></b></i></span><span class="odo__label">Time travel</span></a>
 </header>
 <main id="start">
 <section class="lead">
@@ -94,7 +95,50 @@
   <p>This site also travels in time. See it as the web of <span><a href="../../time-travel/?y=1992">1992</a> <a href="../../time-travel/?y=1997">1997</a> <a href="../../time-travel/?y=2001">2001</a> <a href="../../time-travel/?y=2007">2007</a> <a href="../../time-travel/?y=2013">2013</a> <a href="../../time-travel/?y=2023">2023</a> <a href="../../time-travel/?y=2026">2026</a> <a href="../../time-travel/?y=2030">2030</a></span></p>
 </footer>
 <nav class="tabs" aria-label="Sections, on a phone" style="--n:4"><a href="../../#workshopos" aria-current="true">Work</a><a href="../../#skills">Skills</a><a href="../../#about">About</a><a href="#contact">Contact</a></nav>
-<script type="module" src="../../js/site.js?v=1247f60d5b"></script>
+<script type="importmap">
+    {
+    "imports": {
+      "../../js/agent-front.js": "../../js/agent-front.js?v=9a25d5a464",
+      "../../js/agent.js": "../../js/agent.js?v=c5fdef4cd5",
+      "../../js/assistant/answers.js": "../../js/assistant/answers.js?v=0601a7414e",
+      "../../js/assistant/client.js": "../../js/assistant/client.js?v=0726304659",
+      "../../js/assistant/fit.js": "../../js/assistant/fit.js?v=89f8da032c",
+      "../../js/assistant/places.js": "../../js/assistant/places.js?v=13f6c7ab6c",
+      "../../js/clips.js": "../../js/clips.js?v=72563df695",
+      "../../js/eras/1992.js": "../../js/eras/1992.js?v=a3e5c09305",
+      "../../js/eras/1997.js": "../../js/eras/1997.js?v=facf1fe254",
+      "../../js/eras/2001.js": "../../js/eras/2001.js?v=78b241fe94",
+      "../../js/eras/2026.js": "../../js/eras/2026.js?v=4e089ccf78",
+      "../../js/eras/2030/audio.js": "../../js/eras/2030/audio.js?v=20d846c109",
+      "../../js/eras/2030/constellation.js": "../../js/eras/2030/constellation.js?v=a9197536ea",
+      "../../js/eras/2030/face.js": "../../js/eras/2030/face.js?v=254a996f2a",
+      "../../js/eras/2030/marks.js": "../../js/eras/2030/marks.js?v=c64d936760",
+      "../../js/eras/2030/scene.js": "../../js/eras/2030/scene.js?v=ebab144bc2",
+      "../../js/eras/2030/shapes.js": "../../js/eras/2030/shapes.js?v=fdc86e71eb",
+      "../../js/eras/2030/sky.js": "../../js/eras/2030/sky.js?v=b6e16cbf7a",
+      "../../js/eras/2030.js": "../../js/eras/2030.js?v=6ca2124500",
+      "../../js/eras.js": "../../js/eras.js?v=a1fc729a7d",
+      "../../js/exploded.js": "../../js/exploded.js?v=2ed7737d6f",
+      "../../js/front.js": "../../js/front.js?v=2f2fe0db5e",
+      "../../js/load.js": "../../js/load.js?v=755b8aaf07",
+      "../../js/main.js": "../../js/main.js?v=623769a42b",
+      "../../js/reading.js": "../../js/reading.js?v=37e7dcee33",
+      "../../js/round.js": "../../js/round.js?v=bcba7d4e2c",
+      "../../js/site.js": "../../js/site.js?v=b58d8c6156",
+      "../../js/sound.js": "../../js/sound.js?v=ee719b67d9",
+      "../../js/time.js": "../../js/time.js?v=317eef6c31",
+      "../../js/timemachine.js": "../../js/timemachine.js?v=93d0ffded5",
+      "../../js/transition.js": "../../js/transition.js?v=3503a5b5af",
+      "../../js/try/coach.js": "../../js/try/coach.js?v=9eafbe2c24",
+      "../../js/try/irshads-agent.js": "../../js/try/irshads-agent.js?v=60b9cb7339",
+      "../../js/try/physiocoach.js": "../../js/try/physiocoach.js?v=dcc871d46f",
+      "../../js/try/word-hunt.js": "../../js/try/word-hunt.js?v=610d12f05d",
+      "../../js/try/words.js": "../../js/try/words.js?v=dcd3dfcf33",
+      "../../js/try/workshopos.js": "../../js/try/workshopos.js?v=727ddb04b3"
+    }
+    }
+  </script>
+<script type="module" src="../../js/site.js?v=b58d8c6156"></script>
 <script type="module" src="../../js/try/irshads-agent.js?v=60b9cb7339"></script>
 </body>
 </html>

@@ -93,6 +93,7 @@ const el = (tag, className, text) => {
 //   places                where answers point (js/assistant/places.js)
 //   card, title           what is lit when an answer points to it: a project's card, a section's title
 //   show(id)              true for a part the page brings into view in its own way
+//   onScreen()            the part the visitor sees now, on a page that knows it better than its places tell
 export function mount(ctx) {
   const { places = TIME_TRAVEL, card = '.project', title: heading = '.section__title', blip = () => {}, show = () => false } = ctx;
   const panel = document.getElementById('agent');
@@ -354,7 +355,7 @@ export function mount(ctx) {
     try {
       const result = post
         ? await checkFit(question, { on })
-        : await ask(question, history, { deep, tapped, on, context: { page: ctx.page, era: ctx.root.dataset.era, section: onScreen(), intent: ctx.root.dataset.intent } });
+        : await ask(question, history, { deep, tapped, on, context: { page: ctx.page, era: ctx.root.dataset.era, section: ctx.onScreen ? ctx.onScreen() : onScreen(), intent: ctx.root.dataset.intent } });
       const more = result.by === 'ready' && result.next?.length && !result.travel && !result.fit && !deep ? question : null;
       const answer = { role: 'assistant', id: result.id, text: result.text, by: result.by, link: result.link, next: result.next, more, fit: result.fit, trace: traceOf(result, tried, performance.now() - started, rested), label: labelOf(result, rested) };
       const before = messages.findLast((m) => m.role === 'assistant')?.link;
@@ -584,5 +585,11 @@ export function mount(ctx) {
     render();
   };
 
-  return { open, close, refresh, isOpen: () => !panel.hidden };
+  // A question from somewhere else on the page: the chat opens, and it is asked there.
+  const askFrom = (question, options) => {
+    open();
+    return send(question, options);
+  };
+
+  return { open, close, refresh, ask: askFrom, isOpen: () => !panel.hidden };
 }

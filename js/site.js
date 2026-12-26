@@ -1,4 +1,4 @@
-// What every page of the site shares: the stacks, the photos, the parts list, the time travel button.
+// What every page of the site shares: the stacks, the clips, the photos, the time travel button, the clock.
 // Every page reads without this file.
 
 const $ = (id) => document.getElementById(id), all = (q, el = document) => [...el.querySelectorAll(q)];
@@ -7,7 +7,12 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 // The front page used to have other names for its parts. Links to them still arrive.
 const MOVED = { '#stack': '#skills', '#story': '#about', '#work': '#workshopos', '#top': '#start' };
-if (MOVED[location.hash]) location.replace(MOVED[location.hash]);
+const moved = MOVED[location.hash];
+if (moved === '#workshopos') history.replaceState(null, '', moved); // exploded.js goes to the drawing. The browser must not go there too, or the two pull against each other
+else if (moved) { // at once, without a glide, until the page has loaded
+  const html = document.documentElement; html.style.scrollBehavior = 'auto'; location.replace(moved);
+  addEventListener('load', () => setTimeout(() => { html.style.scrollBehavior = ''; }, 200), { once: true });
+}
 
 // ---------- A stack of screens opens when it reaches the middle of the screen ----------
 const seen = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-open', e.isIntersecting)), { rootMargin: '-22% 0px -26%' });
@@ -15,7 +20,7 @@ for (const m of all('.mini, .pile')) seen.observe(m);
 
 // ---------- A short silent clip plays only while it is on the screen ----------
 // With reduced motion or Save-Data the picture under it stays: it is the clip's first frame.
-const clips = all('.sheet video');
+const clips = all('.sheet video, .slab video');
 if (clips.length && !calm && !navigator.connection?.saveData) {
   const watch = new IntersectionObserver((es) => es.forEach(({ target, isIntersecting }) => { if (isIntersecting) target.play().catch(() => {}); else target.pause(); }), { threshold: .5 });
   for (const v of clips) { v.addEventListener('playing', () => v.classList.add('is-on'), { once: true }); watch.observe(v); }
@@ -39,21 +44,6 @@ if (film) {
   turn(); addEventListener('resize', turn);
 }
 
-// ---------- What I use, and where: press a project, and only its tools stay bright ----------
-const table = $('tools-table'), say = $('tools-say');
-if (table) {
-  const hint = say.textContent, rows = all('tbody tr', table);
-  table.addEventListener('click', (e) => {
-    const b = e.target.closest('thead button'); if (!b) return;
-    const id = table.dataset.only === b.dataset.of ? undefined : b.dataset.of;
-    if (id) table.dataset.only = id; else delete table.dataset.only;
-    for (const x of all('thead button', table)) x.setAttribute('aria-pressed', x.dataset.of === id);
-    for (const r of rows) r.classList.toggle('is-off', !!id && !r.dataset.used.split(' ').includes(id));
-    for (const d of all('td', table)) d.classList.toggle('is-one', d.dataset.of === id);
-    say.textContent = id ? `${b.textContent} uses ${rows.filter((r) => !r.classList.contains('is-off')).length} of these ${rows.length}. Press it again to see all.` : hint;
-  });
-}
-
 // ---------- Time travel: the wheels roll back, then the old site opens ----------
 const odo = document.querySelector('.odo'), wheels = all('.odo__wheels b');
 const year = (y) => [...String(y)].forEach((d, i) => wheels[i].style.setProperty('--n', d));
@@ -61,19 +51,12 @@ let going = false;
 const leave = (y, href) => { if (going) return; going = true; year(y); document.body.classList.add('is-leaving'); setTimeout(() => { location.href = href; }, 1150); };
 odo.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') year(1997); });
 odo.addEventListener('pointerleave', () => { if (!going) year(2026); });
-odo.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || calm) return; e.preventDefault(); leave(1997, odo.href); });
+// The button, and the front page's dial: a link that travels carries its year
+document.addEventListener('click', (e) => { const a = e.target.closest('a[data-year]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || calm) return; e.preventDefault(); leave(a.dataset.year, a.href); });
 // "Take me to 2001", said to the agent (js/agent-front.js), leaves the same way. The chat goes along.
 document.addEventListener('timetravel', ({ detail: y }) => { const href = `${odo.pathname}?y=${y}#agent`; if (calm) location.href = href; else leave(y, href); });
 addEventListener('pageshow', () => { going = false; year(2026); document.body.classList.remove('is-leaving'); });
 
-// ---------- Where you are, and what time it is in Kerala ----------
-const marks = all('.top__nav a, .tabs a').filter((a) => a.getAttribute('href').startsWith('#'));
-if (marks.length > 2) { // the front page: the section in the middle of the screen is the one you are in
-  const here = new IntersectionObserver((es) => es.filter((e) => e.isIntersecting).forEach(({ target }) => {
-    for (const a of marks) { if (a.hash === `#${target.id}`) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
-  }), { rootMargin: '-50% 0px -50%' });
-  for (const id of new Set(marks.map((a) => a.hash.slice(1)))) if ($(id)) here.observe($(id));
-}
-
+// ---------- What time it is in Kerala ----------
 const tell = () => { $('clock').textContent = `It is ${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })} there now.`; };
 if ($('clock')) { tell(); setInterval(tell, 20000); }

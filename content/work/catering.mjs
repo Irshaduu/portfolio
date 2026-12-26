@@ -1,12 +1,14 @@
 // The catering staff system. Its page is the document itself (work/catering/index.html, written by
-// hand), so this file holds only its place on the front page. After a change: node tools/build.mjs
-import { N } from '../numbers.mjs';
+// hand), and its part on the front page is in index.html. This file holds its place on the bench and in the lists.
+// After a change: node tools/build.mjs
 
 export default {
   order: 5,
   name: 'Catering staff system',
   colour: '#1b6a41',
-  card: `The full plan for a staff app: ten roles and ${N.catering.modules} modules, written so that other developers can build it. Delivered.`,
+  short: 'Catering plan', // its name on the bench of the first screen
+  bench: 'A plan for a staff app',
+  shot: 'catering-plan', // the picture there: the plan, not the top of its stack
   links: [['Read the plan', 'work/catering/']],
   stack: ['catering-plan', 'catering-report'],
   paper: true, // sheets of paper, not screens

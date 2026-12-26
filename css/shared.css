@@ -1,0 +1,123 @@
+/* What every page of the site shares: the type, the buttons, the bar at the top, and the bar at the bottom of a phone.
+   Each kind of page has its own sheet after this one: front.css for the front page, site.css for the projects.
+   (The old site, behind Time travel, has its own sheets: base.css, agent.css and eras/.) */
+
+/* Until the site's font arrives, a font the visitor already has stands in, set to the same width,
+   so the words don't move when Archivo takes over. */
+@font-face { font-family: Near; src: local("Arial"), local("Roboto"); size-adjust: 97.8%; font-weight: 100 549; }
+@font-face { font-family: Near; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 96%; font-weight: 550 900; }
+@font-face { font-family: Near-wide; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 108.5%; font-weight: 100 900; }
+
+:root {
+  --bg: #e6e8ea; --glow: #fff; --ink: #16171a; --soft: #4f5159; --line: #c3c6cb; --raise: #f6f7f8;
+  --edge-a: #a4a7ae; --edge-b: #5b5e66; /* the side of every plate: light at the top, dark at the bottom */
+  --shade: 0 0 0 .08em rgb(22 24 32 / .2), -2.6em 3em 4.2em -.9em rgb(22 24 32 / .3);
+  --edges: 0 2px 0 var(--edge-a), 0 5px 0 color-mix(in srgb, var(--edge-a) 60%, var(--edge-b)), 0 8px 0 var(--edge-b);
+  --c: #d79b1e; /* the project's own colour */
+  --blank: #d5d8dc; /* a plate whose screen has not arrived yet */
+  --g: clamp(20px, 4.2vw, 72px); --tabs: 0px; --top: 70px; --clear: 84px; /* the room a link or the keyboard keeps under the bar at the top */
+  --read: clamp(18px, 1.35vw, 21px);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+* { margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--clear); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 18px/1.5 Archivo, Near, system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+ol, ul { list-style: none; }
+img, canvas { display: block; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+h1, h2 { font-family: Archivo, Near-wide, system-ui, sans-serif; font-weight: 640; font-stretch: 112%; letter-spacing: -.035em; line-height: 1; text-wrap: balance; }
+h3 { font-weight: 640; font-stretch: 108%; font-size: clamp(24px, 1.9vw, 31px); letter-spacing: -.02em; line-height: 1.12; }
+strong { font-weight: 640; }
+.small { font-size: 16px; color: var(--soft); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 3px; }
+::selection { background: var(--ink); color: #fff; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 50; background: var(--ink); color: var(--bg); padding: 10px 16px; }
+.btn { display: inline-flex; align-items: center; min-height: 50px; padding: 0 22px; border-radius: 6px; background: var(--ink); color: var(--bg); font-weight: 620; text-decoration: none; }
+.btn:hover { background: #34363c; }
+.btn[hidden] { display: none; }
+.link { display: inline-block; padding-block: 10px; font-weight: 580; text-underline-offset: .28em; text-decoration-thickness: 1.5px; }
+.link:hover { text-decoration-thickness: 3px; }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Top ---------- */
+.top { position: fixed; inset: 0 0 auto; z-index: 9; display: flex; align-items: center; gap: clamp(14px, 2.2vw, 36px); height: var(--top); padding-inline: var(--g); background: linear-gradient(var(--bg) 62%, transparent); }
+.top__name { margin-right: auto; padding-block: 10px; font-weight: 680; font-stretch: 110%; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+.top__nav { display: flex; gap: clamp(14px, 2vw, 34px); }
+.top__nav a { padding-block: 10px; text-decoration: none; }
+.top__nav a:hover, .top__nav a[aria-current] { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 2px; }
+
+/* The time travel button is an odometer. Press it, and the years roll back before the old site opens. */
+.odo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 6px; border: 1.5px solid var(--ink); border-radius: 8px; font-weight: 620; text-decoration: none; white-space: nowrap; }
+.wheels { --tall: 28px; display: flex; gap: 2px; }
+.wheels i { height: var(--tall); overflow: hidden; border-radius: 3px; font-style: normal; color: #fff; background: linear-gradient(#000, #44464e 48%, #44464e 52%, #000); }
+.wheels b { display: block; transform: translateY(calc(var(--n) * var(--tall) * -1)); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.wheels i:nth-child(2) b { transition-duration: .7s; }
+.wheels i:nth-child(3) b { transition-duration: 1.05s; }
+.wheels i:nth-child(4) b { transition-duration: 1.25s; }
+.wheels s { display: block; height: var(--tall); line-height: calc(var(--tall) + .5px); text-align: center; text-decoration: none; font-weight: 640; font-size: 17px; font-stretch: 88%; }
+.odo__wheels i { width: 17px; }
+.odo:hover { background: var(--ink); color: var(--bg); }
+/* a tilted screen may stick out sideways; without this, a phone would widen the whole page to fit it */
+main { overflow-x: clip; }
+/* only on the way out: coming back, the page is there at once */
+body.is-leaving main { opacity: 0; transform: scale(.94); transition: opacity .5s .55s, transform .6s .5s cubic-bezier(.6, 0, 1, .6); }
+
+/* A drawing of WorkshopOS's ten apps: the last card of its deck, and a part of its own page */
+.floors { color: var(--ink); height: 100%; padding: 2.2em 2.4em; display: grid; grid-template-columns: 7.6em minmax(0, 1fr); grid-template-rows: 1.3fr 1fr 1fr; gap: 1em; align-items: stretch; }
+.floors > b { align-self: center; font-size: 1.4em; font-weight: 660; font-stretch: 106%; }
+.floors__row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .8em; }
+.floors__row span { display: grid; place-items: center; border-radius: .5em; background: #fff; border: .12em solid #16171a; font-weight: 600; font-size: 1.06em; }
+.floors__row--1 span { background: #e4ad36; }
+.floors__row--2 span { background: #16171a; color: #fff; }
+
+.tabs { display: none; }
+
+/* ---------- Tablets on their side, small laptops ---------- */
+@media (max-width: 1100px) {
+  .top__nav { gap: 14px; font-size: 17px; }
+}
+
+/* ---------- Phones, and tablets held upright ---------- */
+@media (max-width: 820px) {
+  :root { --tabs: calc(56px + env(safe-area-inset-bottom, 0px)); --top: 62px; --clear: 70px; }
+  .top__nav { display: none; }
+  .top { gap: 10px; background: linear-gradient(var(--bg) 78%, transparent); }
+  .top__name { font-size: 17px; font-stretch: 102%; }
+  .odo { min-height: 44px; gap: 8px; padding: 0 11px 0 6px; font-size: 16px; font-stretch: 94%; }
+  .odo__wheels i { width: 15px; }
+
+  .floors, .part .floors { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 3.4fr auto 1fr auto 1fr; gap: .7em; padding: 1.6em 1.3em; }
+  .floors > b { font-size: 1.25em; }
+  .floors__row { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: .6em; }
+  .floors__row--1 { grid-template-columns: 1fr; }
+  .floors__row--2 { grid-template-columns: 1fr 1.25fr .8fr; }
+  .floors__row span { font-size: 1.12em; }
+  .floors__row--2 span { font-size: .98em; }
+
+  .tabs { position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .tabs a { position: relative; display: grid; place-items: center; height: 56px; font-weight: 600; font-size: 16px; text-decoration: none; color: var(--soft); }
+  .tabs a[aria-current] { color: var(--ink); }
+  .tabs a[aria-current]::before { content: ""; position: absolute; inset: -1px 18% auto; height: 3px; background: var(--ink); }
+}
+@media (max-width: 382px) {
+  .top__name { font-size: 16px; font-stretch: 94%; }
+  .odo { gap: 6px; padding: 0 9px 0 5px; font-size: 15px; font-stretch: 88%; }
+  .btn { padding: 0 17px; }
+  .do { gap: 4px 18px; }
+}
+
+/* ---------- A phone on its side has no bar at the bottom ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --tabs: 0px; --top: 54px; }
+  .tabs { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media print { .top, .tabs { display: none !important; } }

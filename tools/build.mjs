@@ -1,7 +1,7 @@
 // Builds the site's pages from content/: node tools/build.mjs
 //
 //   content/numbers.mjs      every count the site shows
-//   content/work/<name>.mjs  one file for each project: its page, and its card on the front page
+//   content/work/<name>.mjs  one file for each project: its page, and its place on the front page's bench
 //   content/tools.mjs        "What I use, and where I used it"
 //   content/photos.mjs       "On site"
 //
@@ -9,8 +9,9 @@
 // <!-- built: … --> and <!-- /built -->. Everything else in index.html is written by hand. In every
 // page, <span data-n="wordhunt.tests">289</span> gets its number from content/numbers.mjs.
 //
-// A new project is one new file in content/work/ and its pictures in assets/work/. This tool says what
-// is missing: a picture, its words for people who can't see it, a dead link inside the site.
+// A new project is one new file in content/work/ and its pictures in assets/work/. On the front page it stands
+// on the bench, and gets a plain part of its own as long as index.html has none with its name (id="<name>").
+// This tool says what is missing: a picture, its words for people who can't see it, a dead link inside the site.
 // `--check` changes nothing and exits 1 when a page is out of date or something is missing.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -58,11 +59,12 @@ const size = (file) => {
   if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1]; }
   return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
 };
-const img = (name, up, { alt = '', where, first = false, folder = 'assets/work' } = {}) => {
+// `first`: it is on the first screen. `atOnce`: the page waits the few milliseconds until it is unpacked, so it never shows empty.
+const img = (name, up, { alt = '', where, first = false, atOnce = false, folder = 'assets/work' } = {}) => {
   const file = `${folder}/${name}.webp`;
   if (!existsSync(join(root, file))) { problems.push(`${where}: no picture ${file}`); return ''; }
   const [w, h] = size(file);
-  return `<img src="${up}${file}" width="${w}" height="${h}" alt="${plain(alt, where)}"${first ? '' : ' loading="lazy"'} decoding="async">`;
+  return `<img src="${up}${file}" width="${w}" height="${h}" alt="${plain(alt, where)}"${first ? '' : ' loading="lazy"'} decoding="${atOnce ? 'sync' : 'async'}">`;
 };
 
 // ---- parts every page shares ----------------------------------------------------------------
@@ -73,11 +75,14 @@ const home = (hash, up) => (up && hash !== '#contact' ? `${up}${hash}` : hash);
 const nav = (up) => [...SECTIONS.slice(0, -1).map(([n, h]) => [n, home(h, up)]), ['Resume', `${up}resume/`], ['Contact', '#contact']]
   .map(([n, h]) => `<a href="${h}"${up && n === 'Work' ? ' aria-current="true"' : ''}>${n}</a>`).join('');
 
+const wheels = (year) => [...String(year)].map((d) => `<i><b style="--n:${d}">${[...'0123456789'].map((x) => `<s>${x}</s>`).join('')}</b></i>`).join('');
+const YEARS = [1992, 1997, 2001, 2007, 2013, 2023, 2026, 2030]; // the years the old site can look like (js/eras.js)
+
 const top = (up) => `
 <header class="top">
   <a class="top__name" href="${up || '#start'}">Mohammed Irshad C</a>
   <nav class="top__nav" aria-label="Sections">${nav(up)}</nav>
-  <a class="odo" href="${up}time-travel/?y=1997" aria-label="Time travel: see this site as the web of 1997"><span class="odo__wheels" aria-hidden="true">${[2, 0, 2, 6].map((d) => `<i><b style="--n:${d}">${[...'0123456789'].map((x) => `<s>${x}</s>`).join('')}</b></i>`).join('')}</span><span class="odo__label">Time travel</span></a>
+  <a class="odo" href="${up}time-travel/?y=1997" data-year="1997" aria-label="Time travel: see this site as the web of 1997"><span class="wheels odo__wheels" aria-hidden="true">${wheels(2026)}</span><span class="odo__label">Time travel</span></a>
 </header>`;
 
 const contact = (up) => `
@@ -93,11 +98,14 @@ const contact = (up) => `
   <p>English or Malayalam. Malappuram, Kerala, India. <span id="clock"></span></p>
 </section>`;
 
+// The bar at the bottom of a phone
+const tabs = (up) => `
+<nav class="tabs" aria-label="Sections, on a phone" style="--n:${SECTIONS.length}">${SECTIONS.map(([n, h]) => `<a href="${home(h, up)}"${up && n === 'Work' ? ' aria-current="true"' : ''}>${n}</a>`).join('')}</nav>`;
+
 const foot = (up) => `
 <footer class="foot">
-  <p>This site also travels in time. See it as the web of <span>${[1992, 1997, 2001, 2007, 2013, 2023, 2026, 2030].map((y) => `<a href="${up}time-travel/?y=${y}">${y}</a>`).join(' ')}</span></p>
-</footer>
-<nav class="tabs" aria-label="Sections, on a phone" style="--n:${SECTIONS.length}">${SECTIONS.map(([n, h]) => `<a href="${home(h, up)}"${up && n === 'Work' ? ' aria-current="true"' : ''}>${n}</a>`).join('')}</nav>`;
+  <p>This site also travels in time. See it as the web of <span>${YEARS.map((y) => `<a href="${up}time-travel/?y=${y}">${y}</a>`).join(' ')}</span></p>
+</footer>${tabs(up)}`;
 
 // The picture shown when a link is shared (tools/share.mjs). Its address changes when the picture does,
 // because WhatsApp and LinkedIn keep an old one by its address.
@@ -107,13 +115,13 @@ const card = (id) => {
   return `${file}?v=${createHash('sha256').update(readFileSync(join(root, file))).digest('hex').slice(0, 8)}`;
 };
 
-const head = ({ title, about, url, up, id = 'home', extra = '' }) => `
+const head = ({ title, about, url, up, id = 'home', sheets, ground, extra = '' }) => `
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${plain(about, title)}">
 <link rel="canonical" href="${SITE}${url}">
-<meta name="theme-color" content="#e6e8ea">
+<meta name="theme-color" content="${ground}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:type" content="website">
@@ -126,10 +134,10 @@ const head = ({ title, about, url, up, id = 'home', extra = '' }) => `
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${FONT}
-<link rel="stylesheet" href="${up}css/site.css">${extra}`;
+${sheets.map((s) => `<link rel="stylesheet" href="${up}css/${s}.css">`).join('\n')}${extra}`;
 
 // The font comes in its own time: the page never waits for Google's server. Until it is here, a font of
-// the same width stands in (Near, in css/site.css).
+// the same width stands in (Near, in css/shared.css).
 const FONT = ((url) => `<link rel="stylesheet" href="${url}" media="print" onload="this.media='all'">\n<noscript><link rel="stylesheet" href="${url}"></noscript>`)('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&amp;display=swap');
 
 const ICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M2 21.5 16 29.5 30 21.5" fill="none" stroke="#7d818a" stroke-width="3"/><path d="M2 15.5 16 23.5 30 15.5" fill="none" stroke="#7d818a" stroke-width="3"/><path d="M16 2.5 30.5 10.5 16 18.5 1.500 10.5Z" fill="#d79b1e"/></svg>')}`;
@@ -141,17 +149,35 @@ const LINK = (up, where, base) => ([t, u], i) => `<a class="${i ? 'link' : 'btn'
 
 // ---- the front page's parts -----------------------------------------------------------------
 
+// The first screen: every project stands on the bench. The first one is the deck itself (js/exploded.js). The agent
+// comes last, because from there he jumps to his corner; on a phone the picture of his chat stands for him.
+const AGENT = 'irshads-agent', small = 'assets/work/small';
 const bench = `
-<div class="bench__grid">
-${projects.filter((p) => p.card).map((p) => `<article id="${p.id}">
-  ${stack(p, '')}
-  <div><h3>${plain(p.name, p.name)}</h3><p>${plain(p.card, p.name)}</p>
-  <p class="do">${[...(p.document ? [] : [['See how it works', `work/${p.id}/`]]), ...p.links.filter(([t]) => p.document || !/code/i.test(t)).slice(0, 1)].map(([t, u]) => `<a class="link" href="${to(u, '', p.name)}">${esc(t)}</a>`).join('')}</p></div>
-</article>`).join('\n')}
-</div>`;
+${[...projects.filter((p) => p.id !== AGENT), ...projects.filter((p) => p.id === AGENT)].map((p, i) => {
+  const where = `content/work/${p.id}.mjs`, him = p.id === AGENT;
+  if (!p.bench) problems.push(`${where} needs \`bench\`: a few words for its place on the first screen`);
+  if (i && !existsSync(join(root, small, `${p.id}.webp`))) { problems.push(`no small picture ${small}/${p.id}.webp. Run: node tools/pictures.mjs`); return ''; }
+  return `<a class="thing${i ? '' : ' thing--deck'}${p.paper ? ' thing--paper' : ''}${him ? ' thing--robo' : ''}" href="#${p.id}" data-tall="${i === 0 ? 1 : him ? .5 : p.paper ? .74 : .94}"><span class="thing__plate">${i ? img(p.id, '', { where, folder: small, first: !him, atOnce: true }) : ''}</span>${him ? '<span class="thing__ball" aria-hidden="true"></span>' : ''}<span class="thing__name"><b>${plain(p.short ?? p.name, where)}</b> <span>${plain(p.bench ?? '', where)}</span></span></a>`;
+}).join('\n')}`;
+
+// A plain part for a project that has none in index.html yet: its words, and its screens on a light ground of its colour
+const byHand = readFileSync(join(root, 'index.html'), 'utf8').replace(/<!-- built: \w+ -->[\s\S]*?<!-- \/built -->/g, '');
+const light = (hex) => `#${[1, 3, 5].map((i) => Math.round(255 - (255 - parseInt(hex.slice(i, i + 2), 16)) * .17).toString(16).padStart(2, '0')).join('')}`;
+const more = projects.filter((p) => !byHand.includes(`id="${p.id}"`)).map((p) => {
+  const where = `content/work/${p.id}.mjs`; if (!p.card) problems.push(`${where} needs \`card\`: its words on the front page`);
+  const shots = p.stack.filter((s) => s !== 'colour').slice(-2);
+  return `
+<i class="spot" id="${p.id}"></i>
+<section class="ch plain" style="--c:${p.colour};--field:${light(p.colour)}" aria-labelledby="${p.id}-h">
+  <div><h2 id="${p.id}-h">${plain(p.name, where)}</h2><p class="intro">${plain(p.card ?? '', where)}</p>
+  <p class="do">${[...(p.document ? [] : [['See how it works', `work/${p.id}/`]]), ...p.links.filter(([t]) => p.document || !/code/i.test(t)).slice(0, 1)].map(([t, u], i) => `<a class="${i ? 'link' : 'btn'}" href="${to(u, '', p.name)}">${esc(t)}</a>`).join('')}</p></div>
+  <div class="plain__screens">${shots.map((s) => `<div class="slab">${img(s, '', { where })}</div>`).join('')}</div>
+</section>`;
+}).join('');
 
 const photos = PHOTOS.length ? `
-<section class="site" id="on-site" aria-labelledby="s-h">
+<i class="spot" id="on-site"></i>
+<section class="ch site" aria-labelledby="s-h">
   <div class="site__head">
     <div><h2 id="s-h">On site</h2><p>Client visits, training and go-live days.</p></div>
     <div class="site__go"><button type="button" data-go="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-go="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -163,14 +189,21 @@ ${PHOTOS.map(([file, say]) => { const src = `assets/photos/${file}`; if (!exists
 
 const cols = projects.filter((p) => TOOLS.some(([, , used]) => used.split(' ').includes(p.id)));
 for (const [name, , used] of TOOLS) for (const id of used.split(' ')) if (!projects.some((p) => p.id === id)) problems.push(`content/tools.mjs: ${name} names a project that does not exist: ${id}`);
-const chip = (p, say) => `<i class="chip" style="--c:${p.colour}"${say ? ` role="img" aria-label="${esc(SHORT[p.id] ?? p.name)}"` : ' aria-hidden="true"'}></i>`;
+const chip = (p) => `<i class="chip" data-of="${p.id}" style="--c:${p.colour}"></i>`, short = (p) => esc(SHORT[p.id] ?? p.name);
 const tools = `
-<table id="tools-table">
-<thead><tr><th scope="col">Tool or skill</th>${cols.map((p) => `<th scope="col"><button type="button" data-of="${p.id}" aria-pressed="false">${chip(p)}${esc(SHORT[p.id] ?? p.name)}</button></th>`).join('')}</tr></thead>
-<tbody>
-${TOOLS.map(([name, note, used]) => `<tr data-used="${used}"><th scope="row">${plain(name, 'content/tools.mjs')}${note ? ` <small>${plain(note, 'content/tools.mjs')}</small>` : ''}</th>${cols.map((p) => `<td data-of="${p.id}">${used.split(' ').includes(p.id) ? chip(p, true) : ''}</td>`).join('')}</tr>`).join('\n')}
-</tbody>
-</table>`;
+<div class="pick" id="pick" role="group" aria-label="Show the tools of one project">${cols.map((p) => `<button type="button" data-of="${p.id}" aria-pressed="false">${chip(p)}${short(p)}</button>`).join('')}</div>
+<ul class="tools" id="tools">
+${TOOLS.map(([name, note, used]) => { const by = cols.filter((p) => used.split(' ').includes(p.id)); return `<li data-used="${used}"><b>${plain(name, 'content/tools.mjs')}</b><span class="tools__chips" aria-hidden="true">${by.map(chip).join('')}</span>${note ? `<small>${plain(note, 'content/tools.mjs')}</small>` : ''}<span class="sr">, used in ${by.map(short).join(', ')}</span></li>`; }).join('\n')}
+</ul>`;
+
+// The dial: large wheels, a strip of pictures that rolls like them, and the years. Each year is also a link.
+const FIRST = 1; // it opens on 1997
+const dial = {
+  wheels: `\n<div class="wheels dial__wheels" id="wheels" aria-hidden="true">${wheels(YEARS[FIRST])}</div>`,
+  years: `
+<div class="dial__screen"><div class="slab"><div class="dial__strip"><div id="strip" style="--n:${FIRST}">${YEARS.map((y) => img(String(y), '', { where: 'The dial', folder: 'assets/eras' })).join('')}</div></div></div></div>
+<div class="dial__range"><label class="sr" for="year">Year</label><input type="range" id="year" min="0" max="${YEARS.length - 1}" step="1" value="${FIRST}"><p class="dial__years" id="dial-years">${YEARS.map((y) => `<a href="time-travel/?y=${y}">${y}</a>`).join('')}</p></div>`,
+};
 
 // ---- a project's own page -------------------------------------------------------------------
 
@@ -220,7 +253,7 @@ const page = (p, i) => {
   return `<!doctype html>
 <html lang="en">
 <head>
-<!-- Built by tools/build.mjs from content/work/${p.id}.mjs. Change that file, not this one. -->${head({ title: `${p.name}, by Mohammed Irshad C`, about: p.about, url: base, up, id: p.id, extra: p.id === 'workshopos' ? `
+<!-- Built by tools/build.mjs from content/work/${p.id}.mjs. Change that file, not this one. -->${head({ title: `${p.name}, by Mohammed Irshad C`, about: p.about, url: base, up, id: p.id, sheets: ['shared', 'site'], ground: '#e6e8ea', extra: p.id === 'workshopos' ? `
 <script>if (location.hash === '#map') location.replace('v1/#map'); // where the system map used to be</script>` : '' })}
 </head>
 <body class="project" style="--c:${p.colour}">
@@ -239,7 +272,8 @@ const page = (p, i) => {
 ${[...(p.parts ?? []).map(part), hands, checks, floors, versus, ...(p.after ?? []).map(part), choices, p.last && part(p.last)].filter(Boolean).join('\n')}
 <a class="next" href="${after.document ? up + after.links[0][1] : `../${after.id}/`}"><span class="next__words"><span>Next project</span><b>${plain(after.name, where)}</b></span>${stack(after, up)}</a>
 ${contact(up)}
-</main>${foot(up)}
+</main>${foot(up)}${p.hands ? `
+<script type="importmap"></script>` : ''}
 <script type="module" src="${up}js/site.js"></script>${p.hands ? `
 <script type="module" src="${up}js/try/${p.hands.script}.js"></script>` : ''}
 </body>
@@ -261,7 +295,8 @@ const numbers = (html, file) => {
   if (filled !== asked) problems.push(`${file}: ${asked - filled} number(s) in data-n could not be filled in`);
   return out;
 };
-const unstamped = (s) => s.replace(/(\.(?:css|js))\?v=[0-9a-f]+(?=")/g, '$1');
+// A page without what tools/stamp.mjs adds: the fingerprints, and the list of the scripts' addresses
+const unstamped = (s) => s.replace(/(\.(?:css|js))\?v=[0-9a-f]+(?=")/g, '$1').replace(/(<script type="importmap">)[\s\S]*?(<\/script>)/, '$1$2');
 const wrote = [], stale = [];
 const write = (file, html) => {
   const path = join(root, file), before = existsSync(path) ? readFileSync(path, 'utf8') : '';
@@ -273,7 +308,7 @@ const write = (file, html) => {
 
 projects.forEach((p, i) => { if (!p.document) write(`work/${p.id}/index.html`, page(p, i)); });
 
-const BUILT = { head: head({ title: 'Mohammed Irshad C, Python and Django developer in Kerala', about: `I ran a business. Now I build the software businesses run on. WorkshopOS, Word Hunt and more, with ${N.all.tests}+ automated tests. Open to full-time roles and freelance projects.`, url: '', up: '', extra: '\n<link rel="stylesheet" href="css/agent-front.css">' }), top: top(''), bench, photos, tools, contact: contact(''), foot: foot('') };
+const BUILT = { head: head({ title: 'Mohammed Irshad C, Python and Django developer in Kerala', about: `I ran a business. Now I build the software businesses run on. WorkshopOS, Word Hunt and more, with ${N.all.tests}+ automated tests. Open to full-time roles and freelance projects.`, url: '', up: '', sheets: ['shared', 'front', 'agent-front'], ground: '#ffffff' }), top: top(''), bench, more, photos, tools, ...dial, foot: tabs('') };
 let front = readFileSync(join(root, 'index.html'), 'utf8');
 for (const [name, html] of Object.entries(BUILT)) {
   const spot = new RegExp(`(<!-- built: ${name} -->)[\\s\\S]*?(<!-- /built -->)`);

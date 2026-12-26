@@ -12,8 +12,8 @@ export default {
   order: 4,
   name: 'PhysioCoach',
   colour: '#0fae7b',
+  bench: 'A coach that counts', // on the first screen of the front page. Its part further down is in index.html
   line: 'A rehab coach that counts out loud, so you can put the phone down.',
-  card: 'A hands-free rehab coach I built after my own knee surgery. It counts out loud, in English or Malayalam.',
   about: `PhysioCoach is a hands-free knee rehab coach that counts out loud in English or Malayalam. Django, works offline, ${n.tests} tests. Built by Mohammed Irshad C after his own surgery.`,
   links: [['Read the code', REPO]],
 

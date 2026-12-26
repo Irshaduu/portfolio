@@ -9,8 +9,8 @@ export default {
   order: 3,
   name: 'Irshad’s Agent',
   colour: '#2860ea',
+  bench: 'Knows my work. Ask it', // on the first screen of the front page. His part further down is in index.html
   line: 'An AI assistant that knows my work, and says what it does not know.',
-  card: 'An AI assistant that knows my work. Paste a job post, and it says what I have shown and what I have not.',
   about: `Irshad’s Agent is an AI assistant that checks a job post against real work, with proof. Five AI models in a chain, ${n.tests} tests, $0 a month. Built by Mohammed Irshad C.`,
   links: [['Talk to it', 'time-travel/#agent'], ['Read the code', REPO]],
 

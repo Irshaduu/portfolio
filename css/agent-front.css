@@ -8,7 +8,10 @@
 /* A key on the bench: it has an edge, and goes down when pressed. It stands at the end of the row that
    names the layers, which leaves room for it, so it covers nothing of the drawing. */
 .agent-launch { position: fixed; z-index: 11; right: var(--g); bottom: 12px; display: flex; align-items: center; height: 50px; padding: 0 6px; border-radius: 25px; background: var(--raise); font-weight: 620; white-space: nowrap; -webkit-tap-highlight-color: transparent;
-  --edge: 0 1px 0 var(--edge-a), 0 3px 0 color-mix(in srgb, var(--edge-a) 60%, var(--edge-b)), 0 4px 0 var(--edge-b); box-shadow: var(--edge), 0 14px 22px -8px rgb(22 24 32 / .5); transition: transform .15s, box-shadow .15s, background-color .2s; }
+  --edge: 0 1px 0 var(--edge-a), 0 3px 0 color-mix(in srgb, var(--edge-a) 60%, var(--edge-b)), 0 4px 0 var(--edge-b); box-shadow: var(--edge), 0 14px 22px -8px rgb(22 24 32 / .5); transition: transform .15s, box-shadow .15s, background-color .2s, opacity .18s, visibility .18s; }
+/* On the first screen of a laptop Robo stands on the bench himself, and jumps to his corner (js/exploded.js). In the
+   agent's own part the big Robo is on the screen (js/front.js). */
+@media (min-width: 821px) { .at-bench .agent-launch, .agent-launch.is-away { opacity: 0; visibility: hidden; } }
 @media (hover: hover) { .agent-launch:hover { background: #fff; } }
 .agent-launch:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge-b), 0 6px 12px -6px rgb(22 24 32 / .5); }
 .agent-launch:focus-visible { border-radius: 25px; }
@@ -106,10 +109,8 @@
 .agent__send:disabled { opacity: .35; cursor: default; }
 .agent__note { margin-top: -4px; font-size: 14.5px; line-height: 1.35; color: var(--soft); text-align: center; }
 
-/* An answer about a part of the page: the part lights up for a moment. A heading is as wide as its
-   words, so the light around it is too. */
-.bench > h2, .skills h2, .about h2, .contact h2 { width: fit-content; }
-.agent-spot { position: absolute; z-index: 2; pointer-events: none; border: 3px solid #2860ea; box-shadow: 0 0 0 6px rgb(40 96 234 / .16); animation: agent-spot 2.8s ease-out forwards; }
+/* An answer about a part of the page: its title lights up for a moment */
+.agent-spot { position: absolute; z-index: 8; border-radius: 12px; pointer-events: none; border: 3px solid #2860ea; box-shadow: 0 0 0 6px rgb(40 96 234 / .16); animation: agent-spot 2.8s ease-out forwards; }
 @keyframes agent-spot { 0% { opacity: 0; } 12%, 70% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------- Phones, and tablets held upright ---------- */

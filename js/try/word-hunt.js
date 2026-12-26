@@ -1,12 +1,10 @@
 // The heart of Word Hunt, for one player: remember a word, then find it while your time runs down.
 // In the real game the board has 71 words, the word shows for six seconds, and friends hunt with you.
 
+import { COLOURS, WORDS, between, mix } from './words.js';
+
 const on = document.getElementById('hands');
-const WORDS = 'minutes soft could part down markets ray close tourism request point user mind step regular page server firm people deals wine studies rates skin third dining choice boards allowed simple web sunday public dollars digital players village title own moment tuesday been river monkey window garden rocket silver banana pocket summer yellow engine'.split(' ');
-const COLOURS = ['#ff6fb1', '#ffb14f', '#5fdfe6', '#86b1ff', '#c49bff', '#6fe6ac', '#ff8080', '#ffdc6b'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mix = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const between = (a, b) => a + Math.random() * (b - a);
 
 on.classList.add('hands__on--dark');
 on.innerHTML = `<div class="hunt">
