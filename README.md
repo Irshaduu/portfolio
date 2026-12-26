@@ -33,13 +33,15 @@ leads nowhere.
 |---|---|
 | A number, like WorkshopOS's tests | `content/numbers.mjs`. Every page that shows it follows |
 | A project's words | `content/work/<name>.mjs`. It is the project's page and its few words on the bench of the first screen. Its part on the front page is in `index.html`, under `id="<name>"` |
-| **A new project** | One new file in `content/work/`, like the others, and its pictures in `assets/work/`. Then `node tools/pictures.mjs small` for its picture on the bench, `node tools/share.mjs <name>` for its link picture, and the build. It stands on the bench, and gets a plain part on the front page, on a light ground of its colour. For a part like the others, write one in `index.html` with `id="<name>"`, and the plain one goes away |
-| A tool or skill | One line in `content/tools.mjs` |
+| **A new project** | One new file in `content/work/`, like the others, and its pictures in `assets/work/`. Then `node tools/pictures.mjs small` for its picture on the bench, `node tools/share.mjs <name>` for its link picture, and the build. It stands on the bench, gets a stack of its own as soon as `content/tools.mjs` names it, and a plain part on the front page, on a light ground of its colour. For a part like the others, write one in `index.html` with `id="<name>"`, and the plain one goes away |
+| A tool or skill | `content/tools.mjs`: its name, and for each project that uses it one short sentence, what it did there. The stacks on the front page follow |
 | **A photo for "On site"** | `node tools/photo.mjs "C:/path/photo.jpg" "What it shows"`. It shrinks the photo, removes the hidden data (the place, the phone), and adds it. The section and its place in the menu appear with the first photo |
 | The front page's own words | `index.html`, outside the "built" marks |
+| The postcard under "Write to me." | `index.html`, after `id="contact"`. For each kind of visitor: `data-words` is how the message begins, `data-subject` the subject of the mail, `data-first` the button that comes first |
 | The resume | `resume/index.html`, then `node tools/pdf.mjs resume`. It must stay one page, and the tool checks |
 
-A project's file, from top to bottom: its place in the line, name and colour; its words on the bench, and `card`, its
+A project's file, from top to bottom: its place in the line, name and colour; `boards`, the colours of its stack of tools
+(left out, they are made from its colour); its words on the bench, and `card`, its
 words on the front page while it has no part of its own there; one sentence; its links; the screens in its stack
 (`'colour'` is a plate in the project's colour); the plate of facts; then the parts of the page. A part is a title and a
 few short sentences, and may show a laptop screen with its phone version, up to three phone screens, bars drawn to
@@ -95,6 +97,13 @@ steps: the first screen, all layers open, one layer at a time, and back in one p
   while the part is under it.
 - The round of Word Hunt turns the whole screen into the board (`js/round.js`). Its words, and the coach's voice, are the
   same files the project pages use (`js/try/words.js`, `js/try/coach.js`).
+- "What I use" is a stack of boards for each project, one board for each tool (`js/stacks.js`). The project with the most
+  tools has the highest stack. Press a tool, and every stack that has it opens there and says what the tool did. The
+  sentences lie under their boards all the time, and the lower boards hide them, so opening only moves what lies above.
+  Side by side the stacks stand on the edge of the next part, and below 1180 pixels they are swiped, with a small map.
+- "Write to me." is a postcard (`js/card.js`). Its buttons are plain links that carry what is written to the visitor's own
+  mail, WhatsApp or Gmail, so there is no server and nothing is stored. What a visitor wrote is never replaced by another
+  beginning. The postmark shows the time in Kerala (`js/site.js`).
 - The dial shows the old site in its eight years. When that site looks different, take its pictures again:
   `node tools/pictures.mjs eras`.
 - With "reduce motion", the steps change without moving and no part stays in place. Without JavaScript, the words are a
@@ -117,6 +126,9 @@ practice player in Word Hunt: the same drawing (in `index.html`) and the same su
 - On the first screen of a laptop Robo stands on the bench, and jumps to his corner as you scroll. There the button stands at
   the end of the row that names the layers, and past the drawing it keeps only the face. On a phone he stands at the
   right end of the bar.
+- In "What I use" he stands on the stack of his own tools and says "Something missing? Ask me." A press opens the chat.
+  Where the stacks stand side by side, his button in the corner steps aside meanwhile. He is on the stamp of the postcard, too.
+- A link may bring its question along: `href="time-travel/#agent" data-ask="Does he fit my job?"`.
 - With a mouse, he looks at the pointer.
 - While the AI thinks he looks up, from side to side. While it rests he sleeps.
 - No sound here: this page has no sound switch.
@@ -167,9 +179,11 @@ css/site.css            the look of the project pages
 css/agent-front.css     the agent's button and chat on the front page
 css/doc.css             the look of the resume and the write-ups: a sheet of A4
 js/exploded.js          the first screen and the drawing on the front page
-js/front.js             the parts of the front page: links, the coach, the tools, the dial
+js/front.js             the parts of the front page: links, the coach, the dial
+js/stacks.js            what I use: each project on a stack of its tools
+js/card.js              write to me: the postcard
 js/round.js             one round of Word Hunt on the front page
-js/site.js              for every page: the stacks, the clips, the photos, the time travel button, the clock
+js/site.js              for every page: the piles of screens, the clips, the photos, the time travel button, the clock
 js/agent-front.js       Robo's face, the agent's box, and what the chat has to know about the front page
 js/agent.js             the agent's chat, for the front page and the time travel pages
 js/assistant/           its ready answers, how it asks the AI, and where its links lead on each page

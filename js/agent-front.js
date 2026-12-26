@@ -14,10 +14,10 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // game (letters.js there). His two eyes sit on a ball of glass. When he looks aside they slide round it,
 // lean with its curve and get narrower.
 
-// Also in the chat's header, on the bench, and on the card in the agent's part. His colours are kept once, in the button.
+// Also in the chat's header, on the bench, on the card in the agent's part, on the stack of his tools, and on the stamp. His colours are kept once, in the button.
 const robo = button.querySelector('.robo').cloneNode(true);
 robo.querySelector('defs').remove();
-for (const place of [panel.querySelector('.agent-face'), document.querySelector('.thing__ball'), document.querySelector('.ag__robo')]) place.append(robo.cloneNode(true));
+for (const place of [panel.querySelector('.agent-face'), document.querySelector('.thing__ball'), document.querySelector('.ag__robo'), document.querySelector('.stood--robo'), document.querySelector('.stamp__robo')]) place?.append(robo.cloneNode(true));
 const faces = [...document.querySelectorAll('.robo')];
 const EYES = [[-17, 18], [17, 18]]; // where on the ball, in degrees from the middle of his face
 const AHEAD = [13, 0]; // his usual look: a little to the right
@@ -145,7 +145,8 @@ document.addEventListener('click', (e) => {
   const opener = e.target.closest('[data-agent-open], a[href$="time-travel/#agent"]');
   if (!opener || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
-  open(opener);
+  const { ask } = opener.dataset; // a link may bring its question along, like the one on the postcard
+  open(opener, ask && ((chat) => chat.ask(ask, { tapped: true })));
 });
 if (location.hash === '#agent') open();
 

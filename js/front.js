@@ -1,8 +1,11 @@
 // The parts of the front page: which one is on the screen, the links to them, and what you can use in each.
-// (The first screen and WorkshopOS are in exploded.js, the agent in agent-front.js.) The page reads without this file.
+// (The first screen and WorkshopOS are in exploded.js, the tools in stacks.js, the postcard in card.js, the agent in
+// agent-front.js.) The page reads without this file.
 
 import { play, spill } from './round.js';
 import { SAY, hush, malayalam, speak, wait } from './try/coach.js';
+import './stacks.js'; // before the parts are measured
+import './card.js';
 
 const $ = (id) => document.getElementById(id), all = (q, el = document) => [...el.querySelectorAll(q)], one = (q, el = document) => el.querySelector(q);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -22,11 +25,11 @@ let under = null, middle = null, wide = 0, tick = 0, begins = 0;
 const look = () => {
   tick = 0; if (middle === parts[0] && under === parts[0] && innerWidth === wide && scrollY + innerHeight / 2 < begins) return; // still in the drawing: nothing to measure
   const mid = at(innerHeight / 2), now = at(top.offsetHeight / 2);
-  if (mid !== middle) {
+  if (mid !== middle || innerWidth !== wide) {
     middle = mid; const own = `#${nameOf(mid)}`, here = marks.some((a) => a.hash === own) ? own : parts.indexOf(mid) < parts.indexOf($('skills').nextElementSibling) ? '#workshopos' : '';
     for (const a of marks) { if (a.hash === here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
     button.classList.toggle('is-face', mid !== parts[0]); // past the first part the agent's button keeps only the face
-    button.classList.toggle('is-away', mid.matches('.ag')); // and in his own part the big Robo is on the screen
+    button.classList.toggle('is-away', mid.matches(innerWidth > 1180 ? '.ag, .stand, .last' : '.ag, .last')); // and where the big Robo is on the screen, it steps aside
   }
   if (now === under && innerWidth === wide) return; under = now; wide = innerWidth;
   const css = getComputedStyle(now); for (const k of ['--field', '--on', '--field-b', '--on-b']) top.style.setProperty(k, css.getPropertyValue(k));
@@ -55,6 +58,16 @@ document.addEventListener('click', (e) => { // #workshopos has its own way (expl
   e.preventDefault(); if (location.hash !== a.hash) history.pushState(null, '', a.hash);
   goTo(el); el.tabIndex = -1; el.focus({ preventScroll: true }); // the keyboard goes along
 });
+// A link from elsewhere, like /#skills: the browser goes there by itself, but it may aim before the site's font has come,
+// and the font moves the parts. So the page goes there once more, unless the visitor has moved already. (A page that is
+// loaded again stays where it was. #workshopos has its own way.)
+const goal = location.hash.length > 1 && $(location.hash.slice(1));
+if (goal && goal.closest('.stack') && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  let moved = false; for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { moved = true; }, { once: true, passive: true });
+  const go = () => { if (!moved && performance.now() < 8000) goTo(goal, 'instant'); };
+  const arrive = () => { setTimeout(go, 30); setTimeout(go, 160); }; // twice, because the browser's own glide may still add a few pixels to the first
+  addEventListener('load', arrive); document.fonts?.addEventListener('loadingdone', arrive);
+}
 // The keyboard may move to something in a part that another one has covered. Then that part comes back on top.
 one('.stack').addEventListener('focusin', ({ target }) => {
   const s = target.closest('.ch'); if (!s?.classList.contains('is-held') || !target.matches(':focus-visible')) return;
@@ -82,17 +95,6 @@ ring.addEventListener('click', async () => {
 });
 malayalam((can) => { langs.hidden = !can; });
 langs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; for (const x of langs.children) x.setAttribute('aria-pressed', String(x === b)); stop('Press, and look away'); });
-
-// ---------- What I use, and where: press a project, and only its tools stay bright ----------
-const pick = $('pick'), tools = $('tools'), say = $('tools-say'), hint = say.textContent;
-pick.addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return; const id = tools.dataset.only === b.dataset.of ? null : b.dataset.of;
-  if (id) tools.dataset.only = id; else delete tools.dataset.only;
-  for (const x of pick.children) x.setAttribute('aria-pressed', String(x.dataset.of === id));
-  const used = [...tools.children].filter((li) => { const has = !id || li.dataset.used.split(' ').includes(id); li.classList.toggle('is-off', !has); return has; });
-  for (const c of all('.chip', tools)) c.classList.toggle('is-one', c.dataset.of === id);
-  say.textContent = id ? `${b.textContent} uses ${used.length} of these ${tools.children.length}. Press it again to see all.` : hint;
-});
 
 // ---------- The dial through the years of the web ----------
 const range = $('year'), years = all('#dial-years a'), wheels = all('#wheels b'), strip = $('strip'), go = $('dial-go');

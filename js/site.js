@@ -58,5 +58,9 @@ document.addEventListener('timetravel', ({ detail: y }) => { const href = `${odo
 addEventListener('pageshow', () => { going = false; year(2026); document.body.classList.remove('is-leaving'); });
 
 // ---------- What time it is in Kerala ----------
-const tell = () => { $('clock').textContent = `It is ${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })} there now.`; };
+const tell = () => {
+  const now = new Date(), zone = { timeZone: 'Asia/Kolkata' }, time = now.toLocaleTimeString('en-IN', { ...zone, hour: 'numeric', minute: '2-digit' });
+  $('clock').textContent = `It is ${time} there now.`;
+  if ($('pm-time')) { $('pm-time').textContent = time; $('pm-day').textContent = now.toLocaleDateString('en-GB', { ...zone, day: 'numeric', month: 'short', year: 'numeric' }); } // the postmark on the front page
+};
 if ($('clock')) { tell(); setInterval(tell, 20000); }

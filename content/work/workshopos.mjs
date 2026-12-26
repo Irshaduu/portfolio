@@ -9,6 +9,7 @@ export default {
   order: 1,
   name: 'WorkshopOS',
   colour: '#d79b1e',
+  boards: ['#f5b52e', '#131419', '#a8730a'], // its stack of tools on the front page: the front of a board, the words on it, its side
   bench: 'One system for a premium car workshop', // on the first screen of the front page
   line: 'One system for a premium car workshop, on the phones, tablets and laptops it already has.',
   about: `WorkshopOS, software to run a premium car workshop: live board, job cards, bills, suppliers and stock. Django and PostgreSQL, ${n.tests} tests. Built by Mohammed Irshad C.`,

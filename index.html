@@ -28,11 +28,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&amp;display=swap"></noscript>
 <link rel="stylesheet" href="css/shared.css?v=61b8e44de0">
-<link rel="stylesheet" href="css/front.css?v=afcb9bb677">
-<link rel="stylesheet" href="css/agent-front.css?v=51916ff676">
+<link rel="stylesheet" href="css/front.css?v=a90d1f61ed">
+<link rel="stylesheet" href="css/agent-front.css?v=2ba0080dd5">
 <!-- /built -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Mohammed Irshad C","jobTitle":"Python and Django developer","url":"https://irshaduu.github.io/portfolio/","email":"mailto:irshaduu01@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Malappuram","addressRegion":"Kerala","addressCountry":"IN"},"sameAs":["https://github.com/Irshaduu","https://linkedin.com/in/mohammed-irshad-c"]}</script>
-<noscript><style>.xv { height: auto !important; } .xv__pin { position: static !important; height: auto !important; padding: 90px 0 30px; } .hero, .xv__text, .xv__text article { position: static !important; width: auto !important; height: auto !important; opacity: 1 !important; transform: none !important; } .hero, .xv__text { display: block !important; padding: 0 var(--g); } .xv__text article { margin: 40px 0 0; } .xv__text article::before, .xv__stage, .bench, .rail, .agent-launch, .xv__pin::after, .ground, .ask, .ask__try, .coach, .dial__range input, #play { display: none !important; } .stack { margin-top: 0 !important; } .tabs { padding-right: 0 !important; }</style></noscript>
+<noscript><style>.xv { height: auto !important; } .xv__pin { position: static !important; height: auto !important; padding: 90px 0 30px; } .hero, .xv__text, .xv__text article { position: static !important; width: auto !important; height: auto !important; opacity: 1 !important; transform: none !important; } .hero, .xv__text { display: block !important; padding: 0 var(--g); } .xv__text article { margin: 40px 0 0; } .xv__text article::before, .xv__stage, .bench, .rail, .agent-launch, .xv__pin::after, .ground, .ask, .ask__try, .coach, .dial__range input, #play { display: none !important; } .stack { margin-top: 0 !important; } .tabs { padding-right: 0 !important; } .sky { padding-top: 110px !important; } .boards li { height: auto !important; } .boards p { position: static !important; padding-top: 4px !important; opacity: 1 !important; visibility: visible !important; } #copy { display: none; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#word-hunt">Skip to the other work</a>
@@ -179,29 +179,78 @@
 
     <!-- What I use: content/tools.mjs -->
     <i class="spot" id="skills"></i>
-    <section class="ch use" aria-labelledby="use-h">
-      <h2 id="use-h">What I use, and where I used it</h2>
-      <p class="use__say" id="tools-say" aria-live="polite">Pick a project to see its tools.</p>
+    <!-- Every project on a stack of its tools. The words are in content/tools.mjs. Press a tool, and every stack that has it opens (js/stacks.js). -->
+    <section class="ch stand" aria-labelledby="use-h">
+      <div class="stand__head">
+        <h2 id="use-h"><span>What I use, and</span> <span>where I used it</span></h2>
+        <p>Every project stands on its tools. Press one to see what it did there.</p>
+        <p class="sr" id="tools-say" aria-live="polite"></p>
+      </div>
+      <div class="map" id="map" aria-hidden="true"></div>
       <!-- built: tools -->
-<div class="pick" id="pick" role="group" aria-label="Show the tools of one project"><button type="button" data-of="workshopos" aria-pressed="false"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i>WorkshopOS</button><button type="button" data-of="word-hunt" aria-pressed="false"><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i>Word Hunt</button><button type="button" data-of="irshads-agent" aria-pressed="false"><i class="chip" data-of="irshads-agent" style="--c:#2860ea"></i>Agent</button><button type="button" data-of="physiocoach" aria-pressed="false"><i class="chip" data-of="physiocoach" style="--c:#0fae7b"></i>PhysioCoach</button><button type="button" data-of="catering" aria-pressed="false"><i class="chip" data-of="catering" style="--c:#1b6a41"></i>Catering plan</button></div>
-<ul class="tools" id="tools">
-<li data-used="workshopos word-hunt physiocoach catering"><b>Python</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i><i class="chip" data-of="physiocoach" style="--c:#0fae7b"></i><i class="chip" data-of="catering" style="--c:#1b6a41"></i></span><span class="sr">, used in WorkshopOS, Word Hunt, PhysioCoach, Catering plan</span></li>
-<li data-used="workshopos word-hunt physiocoach catering"><b>Django</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i><i class="chip" data-of="physiocoach" style="--c:#0fae7b"></i><i class="chip" data-of="catering" style="--c:#1b6a41"></i></span><small>6.1 in WorkshopOS</small><span class="sr">, used in WorkshopOS, Word Hunt, PhysioCoach, Catering plan</span></li>
-<li data-used="workshopos word-hunt"><b>PostgreSQL</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i></span><span class="sr">, used in WorkshopOS, Word Hunt</span></li>
-<li data-used="workshopos word-hunt physiocoach irshads-agent"><b>JavaScript</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i><i class="chip" data-of="irshads-agent" style="--c:#2860ea"></i><i class="chip" data-of="physiocoach" style="--c:#0fae7b"></i></span><small>plain modules, no build step</small><span class="sr">, used in WorkshopOS, Word Hunt, Agent, PhysioCoach</span></li>
-<li data-used="workshopos"><b>htmx</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i></span><span class="sr">, used in WorkshopOS</span></li>
-<li data-used="word-hunt"><b>WebSockets</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i></span><small>Django Channels</small><span class="sr">, used in Word Hunt</span></li>
-<li data-used="word-hunt"><b>Voice calls</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i></span><small>WebRTC</small><span class="sr">, used in Word Hunt</span></li>
-<li data-used="word-hunt physiocoach"><b>Speech and sound</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i><i class="chip" data-of="physiocoach" style="--c:#0fae7b"></i></span><small>Web Speech, Web Audio</small><span class="sr">, used in Word Hunt, PhysioCoach</span></li>
-<li data-used="irshads-agent"><b>AI models</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="irshads-agent" style="--c:#2860ea"></i></span><small>five in a chain</small><span class="sr">, used in Agent</span></li>
-<li data-used="workshopos catering"><b>Roles and permissions</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i><i class="chip" data-of="catering" style="--c:#1b6a41"></i></span><span class="sr">, used in WorkshopOS, Catering plan</span></li>
-<li data-used="workshopos"><b>Money rules</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i></span><small>decimal, checked, traced</small><span class="sr">, used in WorkshopOS</span></li>
-<li data-used="workshopos"><b>PDF papers</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i></span><small>WeasyPrint</small><span class="sr">, used in WorkshopOS</span></li>
-<li data-used="word-hunt physiocoach catering"><b>Installs like an app</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i><i class="chip" data-of="physiocoach" style="--c:#0fae7b"></i><i class="chip" data-of="catering" style="--c:#1b6a41"></i></span><small>PWA</small><span class="sr">, used in Word Hunt, PhysioCoach, Catering plan</span></li>
-<li data-used="physiocoach"><b>Works offline</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="physiocoach" style="--c:#0fae7b"></i></span><span class="sr">, used in PhysioCoach</span></li>
-<li data-used="workshopos word-hunt physiocoach irshads-agent"><b>Automated tests</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i><i class="chip" data-of="irshads-agent" style="--c:#2860ea"></i><i class="chip" data-of="physiocoach" style="--c:#0fae7b"></i></span><span class="sr">, used in WorkshopOS, Word Hunt, Agent, PhysioCoach</span></li>
-<li data-used="workshopos word-hunt"><b>Checks on every change</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i><i class="chip" data-of="word-hunt" style="--c:#7b2fc9"></i></span><small>GitHub Actions</small><span class="sr">, used in WorkshopOS, Word Hunt</span></li>
-<li data-used="workshopos catering"><b>Written specifications</b><span class="tools__chips" aria-hidden="true"><i class="chip" data-of="workshopos" style="--c:#d79b1e"></i><i class="chip" data-of="catering" style="--c:#1b6a41"></i></span><span class="sr">, used in WorkshopOS, Catering plan</span></li>
+<ul class="sky" id="sky">
+<li class="tower" data-id="workshopos" style="--i:0;--n:11;--face:#f5b52e;--letters:#131419;--side:#a8730a">
+  <a class="roof" href="work/workshopos/"><span class="stood stood--wide"><img src="assets/work/wos-board.webp" width="2400" height="1500" alt="" loading="lazy" decoding="async"><img src="assets/work/wos-board-phone.webp" width="780" height="1688" alt="" loading="lazy" decoding="async"></span><span class="plate-name"><b>WorkshopOS</b><i>11 tools</i></span></a>
+  <ol class="boards" aria-label="WorkshopOS stands on">
+    <li data-tool="django" style="--k:11"><button type="button" aria-expanded="false"><b>Django</b><i>6.1</i></button><p>Ten small apps, each on its own floor.</p></li>
+    <li data-tool="python" style="--k:10"><button type="button" aria-expanded="false"><b>Python</b><i>3.14</i></button><p>Every rule of the workshop is written in it.</p></li>
+    <li data-tool="postgresql" style="--k:9"><button type="button" aria-expanded="false"><b>PostgreSQL</b><i>18</i></button><p>The money rules stand in the database too.</p></li>
+    <li data-tool="javascript" style="--k:8"><button type="button" aria-expanded="false"><b>JavaScript</b><i>no build step</i></button><p>Small plain files, with 100 tests of their own.</p></li>
+    <li data-tool="htmx" style="--k:7"><button type="button" aria-expanded="false"><b>htmx</b><i>4</i></button><p>A tap changes one part of the page, not the whole page.</p></li>
+    <li data-tool="roles-and-permissions" style="--k:6"><button type="button" aria-expanded="false"><b>Roles and permissions</b></button><p>A page that does not say who may open it is refused to everyone.</p></li>
+    <li data-tool="money-rules" style="--k:5"><button type="button" aria-expanded="false"><b>Money rules</b></button><p>Amounts are exact. A bargain becomes a discount with a name.</p></li>
+    <li data-tool="pdf-papers" style="--k:4"><button type="button" aria-expanded="false"><b>PDF papers</b><i>WeasyPrint</i></button><p>The bill as an A4 paper, the same on every phone.</p></li>
+    <li data-tool="written-specifications" style="--k:3"><button type="button" aria-expanded="false"><b>Written specifications</b></button><p>46 decisions, written down before the code.</p></li>
+    <li data-tool="checks-on-every-change" style="--k:2"><button type="button" aria-expanded="false"><b>Checks on every change</b><i>CI</i></button><p>104 changes so far. Each one waited for every check.</p></li>
+    <li data-tool="automated-tests" style="--k:1"><button type="button" aria-expanded="false"><b>Automated tests</b><i>6,698</i></button><p>And 88 more in real browsers.</p></li>
+  </ol>
+</li>
+<li class="tower" data-id="word-hunt" style="--i:1;--n:10;--face:#5b2bb0;--letters:#ffffff;--side:#331268">
+  <a class="roof" href="work/word-hunt/"><span class="stood"><img src="assets/work/small/word-hunt.webp" width="440" height="952" alt="" loading="lazy" decoding="async"></span><span class="plate-name"><b>Word Hunt</b><i>10 tools</i></span></a>
+  <ol class="boards" aria-label="Word Hunt stands on">
+    <li data-tool="django" style="--k:10"><button type="button" aria-expanded="false"><b>Django</b></button><p>The players, their friends and the rooms.</p></li>
+    <li data-tool="python" style="--k:9"><button type="button" aria-expanded="false"><b>Python</b></button><p>The server owns the clock, so no phone can cheat with the time.</p></li>
+    <li data-tool="postgresql" style="--k:8"><button type="button" aria-expanded="false"><b>PostgreSQL</b></button><p>Players, friends and past games. A running game stays in memory.</p></li>
+    <li data-tool="javascript" style="--k:7"><button type="button" aria-expanded="false"><b>JavaScript</b></button><p>It draws every letter, and makes every sound.</p></li>
+    <li data-tool="websockets" style="--k:6"><button type="button" aria-expanded="false"><b>WebSockets</b><i>Channels</i></button><p>Every move reaches all 10 players at once.</p></li>
+    <li data-tool="voice-calls" style="--k:5"><button type="button" aria-expanded="false"><b>Voice calls</b><i>WebRTC</i></button><p>Four friends talk inside the game, straight from phone to phone.</p></li>
+    <li data-tool="speech-and-sound" style="--k:4"><button type="button" aria-expanded="false"><b>Speech and sound</b><i>Web Audio</i></button><p>Every sound is made in code. There is no sound file.</p></li>
+    <li data-tool="installs-like-an-app" style="--k:3"><button type="button" aria-expanded="false"><b>Installs like an app</b><i>PWA</i></button><p>From the browser to the home screen, with no app store.</p></li>
+    <li data-tool="checks-on-every-change" style="--k:2"><button type="button" aria-expanded="false"><b>Checks on every change</b><i>CI</i></button><p>Every push runs all the tests.</p></li>
+    <li data-tool="automated-tests" style="--k:1"><button type="button" aria-expanded="false"><b>Automated tests</b><i>289</i></button><p>One proves that a deleted player is really gone.</p></li>
+  </ol>
+</li>
+<li class="tower" data-id="physiocoach" style="--i:2;--n:7;--face:#0a5f48;--letters:#ffffff;--side:#043426">
+  <a class="roof" href="work/physiocoach/"><span class="stood"><img src="assets/work/small/physiocoach.webp" width="440" height="952" alt="" loading="lazy" decoding="async"></span><span class="plate-name"><b>PhysioCoach</b><i>7 tools</i></span></a>
+  <ol class="boards" aria-label="PhysioCoach stands on">
+    <li data-tool="django" style="--k:7"><button type="button" aria-expanded="false"><b>Django</b></button><p>One small server, with all its data in one file.</p></li>
+    <li data-tool="python" style="--k:6"><button type="button" aria-expanded="false"><b>Python</b></button><p>It keeps every session, and works out the score of each day.</p></li>
+    <li data-tool="javascript" style="--k:5"><button type="button" aria-expanded="false"><b>JavaScript</b></button><p>It counts the hold, and keeps the screen on.</p></li>
+    <li data-tool="speech-and-sound" style="--k:4"><button type="button" aria-expanded="false"><b>Speech and sound</b><i>Web Speech</i></button><p>It counts out loud, in English or Malayalam.</p></li>
+    <li data-tool="installs-like-an-app" style="--k:3"><button type="button" aria-expanded="false"><b>Installs like an app</b><i>PWA</i></button><p>On the home screen, ready for the day’s exercises.</p></li>
+    <li data-tool="works-offline" style="--k:2"><button type="button" aria-expanded="false"><b>Works offline</b></button><p>A finished session waits on the phone until the network is back.</p></li>
+    <li data-tool="automated-tests" style="--k:1"><button type="button" aria-expanded="false"><b>Automated tests</b><i>80</i></button><p>One checks that nobody sees another person’s days.</p></li>
+  </ol>
+</li>
+<li class="tower" data-id="catering" style="--i:3;--n:5;--face:#cfe7d9;--letters:#0d2f1d;--side:#7fae92">
+  <a class="roof" href="work/catering/"><span class="stood stood--paper"><img src="assets/work/small/catering.webp" width="440" height="622" alt="" loading="lazy" decoding="async"></span><span class="plate-name"><b>Catering plan</b><i>5 tools</i></span></a>
+  <ol class="boards" aria-label="Catering plan stands on">
+    <li data-tool="django" style="--k:5"><button type="button" aria-expanded="false"><b>Django</b></button><p>Six apps, and no more, so the parts stay apart.</p></li>
+    <li data-tool="python" style="--k:4"><button type="button" aria-expanded="false"><b>Python</b></button><p>The plan is written for it.</p></li>
+    <li data-tool="roles-and-permissions" style="--k:3"><button type="button" aria-expanded="false"><b>Roles and permissions</b></button><p>Ten roles, from the office to the field.</p></li>
+    <li data-tool="installs-like-an-app" style="--k:2"><button type="button" aria-expanded="false"><b>Installs like an app</b><i>PWA</i></button><p>Planned that way, so the staff need no app store.</p></li>
+    <li data-tool="written-specifications" style="--k:1"><button type="button" aria-expanded="false"><b>Written specifications</b></button><p>24 modules, so that other developers can build it.</p></li>
+  </ol>
+</li>
+<li class="tower" data-id="irshads-agent" style="--i:4;--n:3;--face:#2459dc;--letters:#ffffff;--side:#14388c">
+  <a class="roof" href="work/irshads-agent/"><span class="stood stood--robo" aria-hidden="true"></span><span class="plate-name"><b>Irshad’s Agent</b><i>3 tools</i></span></a>
+  <a class="says" href="time-travel/#agent"><span>Something missing?</span> <u>Ask me.</u></a>
+  <ol class="boards" aria-label="Irshad’s Agent stands on">
+    <li data-tool="javascript" style="--k:3"><button type="button" aria-expanded="false"><b>JavaScript</b></button><p>The chat, and the small server behind it.</p></li>
+    <li data-tool="ai-models" style="--k:2"><button type="button" aria-expanded="false"><b>AI models</b><i>five</i></button><p>They stand in a line. When one is busy, the next one answers.</p></li>
+    <li data-tool="automated-tests" style="--k:1"><button type="button" aria-expanded="false"><b>Automated tests</b><i>148</i></button><p>And an exam of 64 hard messages.</p></li>
+  </ol>
+</li>
 </ul>
 <!-- /built -->
     </section>
@@ -245,14 +294,42 @@
     </section>
 
     <i class="spot" id="contact"></i>
-    <section class="ch end" aria-labelledby="c-h">
-      <h2 id="c-h">Write to me.</h2>
-      <a class="end__mail" href="mailto:irshaduu01@gmail.com">irshaduu01@gmail.com</a>
-      <div class="end__two">
-        <div><h3>You are hiring</h3><p>Read the resume, or give my agent your job post. It is honest about the gaps.</p><p class="do"><a class="btn" href="resume/">Resume</a><a class="link" href="#irshads-agent">Paste a job post</a></p></div>
-        <div><h3>You run a business</h3><p>Tell me what you still do on paper and WhatsApp. English or Malayalam, both are fine.</p><p class="do"><a class="btn" href="https://wa.me/919567937397?text=Hi%20Irshad%2C%20I%20saw%20your%20portfolio.">WhatsApp</a></p></div>
+    <!-- A postcard to write on (js/card.js). It opens in the visitor's own mail or WhatsApp. For each kind of visitor: data-words is
+         how the message begins, data-subject the subject of the mail, and data-first the button that comes first. -->
+    <section class="ch last" aria-labelledby="c-h">
+      <div class="last__main">
+        <div class="last__words">
+          <h2 id="c-h"><span>Write</span> <span>to me.</span></h2>
+          <div class="last__more">
+            <p class="last__open">Open to full-time roles and freelance projects.</p>
+            <p class="last__say">The card has my address, and a stamp. You only write.</p>
+            <p class="do last__do"><a class="btn" href="resume/">Resume</a><a class="link" href="https://linkedin.com/in/mohammed-irshad-c">LinkedIn</a><a class="link" href="https://github.com/Irshaduu">GitHub</a></p>
+          </div>
+        </div>
+        <div class="desk"><form class="post" id="post" data-first="mail">
+          <div class="post__note">
+            <fieldset class="post__who"><legend class="sr">Who is writing?</legend>
+              <label><input type="radio" name="who" value="hiring" checked data-first="mail" data-subject="A job for you" data-words="Hi Irshad,&#10;we are looking for a Python developer. The job: "><span>I am hiring</span></label>
+              <label><input type="radio" name="who" value="business" data-first="whatsapp" data-subject="Software for my business" data-words="Hi Irshad,&#10;I run a business. We still do this on paper: "><span>I run a business</span></label>
+              <label><input type="radio" name="who" value="hello" data-first="mail" data-subject="Hello" data-words="Hi Irshad,&#10;I looked at your portfolio. "><span>Just hello</span></label>
+            </fieldset>
+            <label class="sr" for="note">Your message</label>
+            <textarea id="note" rows="4" spellcheck="true">Hi Irshad,
+we are looking for a Python developer. The job: </textarea>
+            <p class="post__send"><a class="btn" id="by-mail" data-says="Your mail opens now, with this text in it. Press send there." href="mailto:irshaduu01@gmail.com?subject=A%20job%20for%20you&amp;body=Hi%20Irshad%2C%0D%0Awe%20are%20looking%20for%20a%20Python%20developer.%20The%20job%3A%20">Send by e-mail</a><a class="btn" id="by-whatsapp" data-says="WhatsApp opens now, with this text in it. Press send there." href="https://wa.me/919567937397?text=Hi%20Irshad%2C%20I%20saw%20your%20portfolio.">Send on WhatsApp</a></p>
+            <p class="post__tip" id="tip" aria-live="polite"><span data-of="hiring">Do I fit? <a href="time-travel/#agent" data-ask="Does he fit my job?">My agent checks your job post.</a></span><span data-of="business" hidden>English or Malayalam, both are fine.</span><span data-of="hello" hidden>One line is enough.</span><span data-of="sent" hidden></span></p>
+            <p class="post__fine">It opens in your own app. Nothing is stored. <span class="only-mouse">No mail program? <a id="by-gmail" data-says="Gmail opens now, with this text in it. Press send there." href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=irshaduu01@gmail.com">Use Gmail.</a></span></p>
+          </div>
+          <div class="post__to">
+            <div class="post__stamps">
+              <svg class="postmark" viewBox="0 0 390 132" role="img" aria-label="Postmark: Malappuram, Kerala"><defs><path id="pm-ring" d="M66 66m-47.5 0a47.5 47.5 0 1 1 95 0a47.5 47.5 0 1 1 -95 0"/></defs><g fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="66" cy="66" r="62"/><circle cx="66" cy="66" r="43" stroke-width="1.6"/></g><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M132 38q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0"/><path d="M132 52q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0"/><path d="M132 66q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0"/><path d="M132 80q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0q9 -7 18 0t18 0"/></g><g fill="currentColor"><text font-size="13.6" font-weight="620"><textPath href="#pm-ring" startOffset="3%">Malappuram, Kerala</textPath></text><text x="66" y="64" text-anchor="middle" font-size="17" font-weight="680" id="pm-time">Kerala</text><text x="66" y="81" text-anchor="middle" font-size="12" font-weight="560" id="pm-day">India</text></g></svg>
+              <a class="stamp" href="time-travel/#agent" aria-label="Robo on the stamp: ask my agent first"><img src="assets/stamp.svg" width="112" height="134" alt="" loading="lazy"><span class="stamp__robo" aria-hidden="true"></span></a>
+            </div>
+            <address><span>Mohammed Irshad C</span><span class="post__mail"><a href="mailto:irshaduu01@gmail.com">irshaduu01@gmail.com</a><button type="button" id="copy" aria-live="polite">Copy</button></span><span>Malappuram, Kerala</span><span>India</span></address>
+          </div>
+        </form></div>
       </div>
-      <footer class="end__foot"><p>Malappuram, Kerala, India. <span id="clock"></span></p><p><a href="https://linkedin.com/in/mohammed-irshad-c">LinkedIn</a><a href="https://github.com/Irshaduu">GitHub</a><a href="https://github.com/Irshaduu/portfolio">The code of this site</a></p></footer>
+      <footer class="last__foot"><p>Malappuram, Kerala, India. <span id="clock"></span></p><p><a href="https://github.com/Irshaduu/portfolio">The code of this site</a></p></footer>
     </section>
   </div>
 </main>
@@ -306,12 +383,13 @@
 <script type="importmap">
     {
     "imports": {
-      "./js/agent-front.js": "./js/agent-front.js?v=9a25d5a464",
+      "./js/agent-front.js": "./js/agent-front.js?v=7994b6a330",
       "./js/agent.js": "./js/agent.js?v=c5fdef4cd5",
       "./js/assistant/answers.js": "./js/assistant/answers.js?v=0601a7414e",
       "./js/assistant/client.js": "./js/assistant/client.js?v=0726304659",
       "./js/assistant/fit.js": "./js/assistant/fit.js?v=89f8da032c",
       "./js/assistant/places.js": "./js/assistant/places.js?v=13f6c7ab6c",
+      "./js/card.js": "./js/card.js?v=bca27c398e",
       "./js/clips.js": "./js/clips.js?v=72563df695",
       "./js/eras/1992.js": "./js/eras/1992.js?v=a3e5c09305",
       "./js/eras/1997.js": "./js/eras/1997.js?v=facf1fe254",
@@ -327,13 +405,14 @@
       "./js/eras/2030.js": "./js/eras/2030.js?v=6ca2124500",
       "./js/eras.js": "./js/eras.js?v=a1fc729a7d",
       "./js/exploded.js": "./js/exploded.js?v=2ed7737d6f",
-      "./js/front.js": "./js/front.js?v=2f2fe0db5e",
+      "./js/front.js": "./js/front.js?v=0231604925",
       "./js/load.js": "./js/load.js?v=755b8aaf07",
       "./js/main.js": "./js/main.js?v=623769a42b",
       "./js/reading.js": "./js/reading.js?v=37e7dcee33",
       "./js/round.js": "./js/round.js?v=bcba7d4e2c",
-      "./js/site.js": "./js/site.js?v=b58d8c6156",
+      "./js/site.js": "./js/site.js?v=e9fff591de",
       "./js/sound.js": "./js/sound.js?v=ee719b67d9",
+      "./js/stacks.js": "./js/stacks.js?v=3bfc9cdfba",
       "./js/time.js": "./js/time.js?v=317eef6c31",
       "./js/timemachine.js": "./js/timemachine.js?v=93d0ffded5",
       "./js/transition.js": "./js/transition.js?v=3503a5b5af",
@@ -347,8 +426,8 @@
     }
   </script>
 <script type="module" src="js/exploded.js?v=2ed7737d6f"></script>
-<script type="module" src="js/site.js?v=b58d8c6156"></script>
-<script type="module" src="js/front.js?v=2f2fe0db5e"></script>
-<script type="module" src="js/agent-front.js?v=9a25d5a464" fetchpriority="low"></script>
+<script type="module" src="js/site.js?v=e9fff591de"></script>
+<script type="module" src="js/front.js?v=0231604925"></script>
+<script type="module" src="js/agent-front.js?v=7994b6a330" fetchpriority="low"></script>
 </body>
 </html>

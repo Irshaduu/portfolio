@@ -9,6 +9,7 @@ export default {
   order: 2,
   name: 'Word Hunt',
   colour: '#7b2fc9',
+  boards: ['#5b2bb0', '#ffffff', '#331268'], // its stack of tools on the front page: the front of a board, the words on it, its side
   bench: 'A word game for calls', // on the first screen of the front page. Its part further down is in index.html
   line: 'A word game for people who are already on a call.',
   about: `Word Hunt is a live word game for up to ten friends on a call. Django Channels, voice from phone to phone, ${n.tests} tests, $0 a month. Built by Mohammed Irshad C.`,

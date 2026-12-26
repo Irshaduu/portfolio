@@ -10,7 +10,7 @@
 .agent-launch { position: fixed; z-index: 11; right: var(--g); bottom: 12px; display: flex; align-items: center; height: 50px; padding: 0 6px; border-radius: 25px; background: var(--raise); font-weight: 620; white-space: nowrap; -webkit-tap-highlight-color: transparent;
   --edge: 0 1px 0 var(--edge-a), 0 3px 0 color-mix(in srgb, var(--edge-a) 60%, var(--edge-b)), 0 4px 0 var(--edge-b); box-shadow: var(--edge), 0 14px 22px -8px rgb(22 24 32 / .5); transition: transform .15s, box-shadow .15s, background-color .2s, opacity .18s, visibility .18s; }
 /* On the first screen of a laptop Robo stands on the bench himself, and jumps to his corner (js/exploded.js). In the
-   agent's own part the big Robo is on the screen (js/front.js). */
+   agent's own part, on the stack of his tools and on the stamp, the big Robo is on the screen (js/front.js). */
 @media (min-width: 821px) { .at-bench .agent-launch, .agent-launch.is-away { opacity: 0; visibility: hidden; } }
 @media (hover: hover) { .agent-launch:hover { background: #fff; } }
 .agent-launch:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge-b), 0 6px 12px -6px rgb(22 24 32 / .5); }

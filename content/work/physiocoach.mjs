@@ -12,6 +12,7 @@ export default {
   order: 4,
   name: 'PhysioCoach',
   colour: '#0fae7b',
+  boards: ['#0a5f48', '#ffffff', '#043426'], // its stack of tools on the front page: the front of a board, the words on it, its side
   bench: 'A coach that counts', // on the first screen of the front page. Its part further down is in index.html
   line: 'A rehab coach that counts out loud, so you can put the phone down.',
   about: `PhysioCoach is a hands-free knee rehab coach that counts out loud in English or Malayalam. Django, works offline, ${n.tests} tests. Built by Mohammed Irshad C after his own surgery.`,

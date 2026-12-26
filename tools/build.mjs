@@ -20,7 +20,7 @@ import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { N } from '../content/numbers.mjs';
-import { SHORT, TOOLS } from '../content/tools.mjs';
+import { TOOLS } from '../content/tools.mjs';
 import { PHOTOS } from '../content/photos.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -187,13 +187,36 @@ ${PHOTOS.map(([file, say]) => { const src = `assets/photos/${file}`; if (!exists
   </div>
 </section>` : '';
 
-const cols = projects.filter((p) => TOOLS.some(([, , used]) => used.split(' ').includes(p.id)));
-for (const [name, , used] of TOOLS) for (const id of used.split(' ')) if (!projects.some((p) => p.id === id)) problems.push(`content/tools.mjs: ${name} names a project that does not exist: ${id}`);
-const chip = (p) => `<i class="chip" data-of="${p.id}" style="--c:${p.colour}"></i>`, short = (p) => esc(SHORT[p.id] ?? p.name);
+// "What I use, and where I used it": every project stands on a stack of boards, one for each tool (js/stacks.js). The
+// one with the most tools comes first. The boards lie in the order of content/tools.mjs, the first one at the top.
+const AT = 'content/tools.mjs';
+for (const [name, used] of TOOLS) for (const [id, [, did]] of Object.entries(used)) {
+  if (!projects.some((p) => p.id === id)) problems.push(`${AT}: ${name} names a project that does not exist: ${id}`);
+  if (!did) problems.push(`${AT}: ${name} does not say what it did in ${id}`);
+}
+// The front of a board, its words and its side. Without `boards` in the project's file they come from its colour.
+const bright = (hex) => [.2126, .7152, .0722].reduce((sum, part, i) => sum + part * (parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255) ** 2.2, 0) > .3;
+const boards = (p) => p.boards ?? [p.colour, bright(p.colour) ? '#131419' : '#ffffff', `color-mix(in srgb, ${p.colour} 60%, #000)`];
+// What stands on top: Robo for the agent (js/agent-front.js draws him), the screen of the deck, or the small picture from the bench
+const onTop = (p, where) => {
+  if (p.id === AGENT) return '<span class="stood stood--robo" aria-hidden="true"></span>';
+  if (p !== projects[0]) return `<span class="stood${p.paper ? ' stood--paper' : ''}">${img(p.id, '', { where, folder: small })}</span>`;
+  const phone = `${p.stack.at(-1)}-phone`, both = existsSync(join(root, `assets/work/${phone}.webp`));
+  return `<span class="stood${both ? ' stood--wide' : ''}">${img(p.stack.at(-1), '', { where })}${both ? img(phone, '', { where }) : ''}</span>`;
+};
+const stacks = projects.map((p) => ({ p, on: TOOLS.filter(([, used]) => used[p.id]) })).filter(({ on }) => on.length).sort((a, b) => b.on.length - a.on.length);
 const tools = `
-<div class="pick" id="pick" role="group" aria-label="Show the tools of one project">${cols.map((p) => `<button type="button" data-of="${p.id}" aria-pressed="false">${chip(p)}${short(p)}</button>`).join('')}</div>
-<ul class="tools" id="tools">
-${TOOLS.map(([name, note, used]) => { const by = cols.filter((p) => used.split(' ').includes(p.id)); return `<li data-used="${used}"><b>${plain(name, 'content/tools.mjs')}</b><span class="tools__chips" aria-hidden="true">${by.map(chip).join('')}</span>${note ? `<small>${plain(note, 'content/tools.mjs')}</small>` : ''}<span class="sr">, used in ${by.map(short).join(', ')}</span></li>`; }).join('\n')}
+<ul class="sky" id="sky">
+${stacks.map(({ p, on }, i) => {
+  const where = `content/work/${p.id}.mjs`, name = plain(p.short ?? p.name, where), [face, letters, side] = boards(p);
+  return `<li class="tower" data-id="${p.id}" style="--i:${i};--n:${on.length};--face:${face};--letters:${letters};--side:${side}">
+  <a class="roof" href="${to(`work/${p.id}/`, '', where)}">${onTop(p, where)}<span class="plate-name"><b>${name}</b><i>${on.length} tool${on.length > 1 ? 's' : ''}</i></span></a>${p.id === AGENT ? `
+  <a class="says" href="time-travel/#agent"><span>Something missing?</span> <u>Ask me.</u></a>` : ''}
+  <ol class="boards" aria-label="${name} stands on">
+${on.map(([tool, { [p.id]: [tag, did] }], k) => `    <li data-tool="${tool.toLowerCase().replace(/[^a-z0-9]+/g, '-')}" style="--k:${on.length - k}"><button type="button" aria-expanded="false"><b>${plain(tool, AT)}</b>${tag ? `<i>${plain(tag, AT)}</i>` : ''}</button><p>${plain(did, AT)}</p></li>`).join('\n')}
+  </ol>
+</li>`;
+}).join('\n')}
 </ul>`;
 
 // The dial: large wheels, a strip of pictures that rolls like them, and the years. Each year is also a link.
@@ -335,6 +358,7 @@ const stamps = spawnSync(process.execPath, [join(root, 'tools/stamp.mjs'), ...(c
 if (stamps.status !== 0) problems.push((stamps.stdout + stamps.stderr).trim());
 
 if (!PHOTOS.length) console.log('No photos yet, so "On site" is hidden.');
+if (stacks.length > 6) console.log(`${stacks.length} projects have tools. More than six stacks are narrow on a laptop: look at the page.`);
 if (check && stale.length) problems.push(`out of date: ${stale.join(', ')}. Run: node tools/build.mjs`);
 if (wrote.length) console.log(`Wrote ${wrote.join(', ')}`);
 if (problems.length) { console.error(`${problems.length} to fix:\n${[...new Set(problems)].map((x) => `  - ${x}`).join('\n')}`); process.exit(1); }
